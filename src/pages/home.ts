@@ -57,10 +57,11 @@ export const homeView = framed('', (main, context) => {
   columns.append(counterPanel, quotePanel);
 
   const collectionPanel = el('section');
+  const collection = makeBugCollection(context.progress);
   collectionPanel.append(
     el('h2', undefined, 'Bug Collection'),
     el('p', undefined, 'Collect all ten reliability badges hidden around this site. The counter in the header keeps score.'),
-    makeBugCollection(context.progress),
+    collection.node,
   );
 
   const updated = el(
@@ -75,5 +76,6 @@ export const homeView = framed('', (main, context) => {
     scannerCleanup?.();
     popupsCleanup?.();
     counterCleanup?.();
+    collection.cleanup();
   };
 });

@@ -1,5 +1,5 @@
 import { bugIds, bugs } from '../core/catalog';
-import type { Fact } from '../core/facts';
+import { facts, type Fact } from '../core/facts';
 import type { Progress } from '../core/progress';
 
 /** Small DOM helper shared by the design pieces. Static copy only. */
@@ -160,31 +160,101 @@ export function makeBugCounter(progress: Progress): { node: HTMLElement; cleanup
     );
   };
   render();
-  const cleanup = progress.onDiscover(render);
+  const cleanup = progress.onChange(render);
   return { node: pill, cleanup };
 }
 
-/** Collection of all 10 bugs: found titles shown, the rest as "Not found yet". */
-export function makeBugCollection(progress: Progress): HTMLElement {
+/**
+ * Live collection of all 10 bugs. Found bugs with a fact are buttons that
+ * reopen their card (via a `bw:open-bug` event the rewards layer hears);
+ * the rest stay "Still hiding…". Returns an unsubscribe cleanup.
+ */
+export function makeBugCollection(progress: Progress): { node: HTMLElement; cleanup: () => void } {
   const wrap = el('div');
-  const found = new Set(progress.found());
-  if (found.size === 0) {
-    wrap.append(
-      el(
-        'p',
-        'bw-empty',
-        'No bugs found yet. Every broken thing on this site is listed below once you find it — 10 in all. Happy hunting!',
-      ),
-    );
-  }
-  const list = el('ul', 'bw-collection');
-  for (const id of bugIds) {
-    const item = el('li', undefined, found.has(id) ? bugs[id] : 'Still hiding…');
-    item.dataset.found = String(found.has(id));
-    list.append(item);
-  }
-  wrap.append(list);
-  return wrap;
+  let confirming = false;
+
+  const render = () => {
+    const found = new Set(progress.found());
+    if (found.size === 0) confirming = false;
+    wrap.replaceChildren();
+
+    if (found.size === 0) {
+      wrap.append(
+        el(
+          'p',
+          'bw-empty',
+          'No bugs found yet. Every broken thing on this site is listed below once you find it — 10 in all. Happy hunting!',
+        ),
+      );
+    }
+    if (found.size === bugIds.length && progress.hasSeenFinale()) {
+      wrap.append(
+        el(
+          'p',
+          undefined,
+          'Everything has been fixed. Blimpton Reliability Systems is running at full reliability, and thanks you for your admiration.',
+        ),
+      );
+    }
+
+    const list = el('ul', 'bw-collection');
+    for (const id of bugIds) {
+      const item = el('li');
+      item.dataset.found = String(found.has(id));
+      if (!found.has(id)) {
+        item.textContent = 'Still hiding…';
+      } else if (facts[id]) {
+        const open = makeButton(bugs[id], 'small');
+        open.addEventListener('click', () => {
+          document.dispatchEvent(new CustomEvent('bw:open-bug', { detail: id }));
+        });
+        item.append(open);
+      } else {
+        item.textContent = bugs[id];
+      }
+      list.append(item);
+    }
+    wrap.append(list);
+
+    if (found.size === bugIds.length) {
+      const again = makeButton('See the collapse again');
+      again.addEventListener('click', () => document.dispatchEvent(new Event('bw:show-collapse')));
+      wrap.append(again);
+    }
+
+    if (found.size > 0) {
+      if (!confirming) {
+        const startAgain = makeButton('Start again');
+        startAgain.addEventListener('click', () => {
+          if (found.size === bugIds.length) {
+            progress.reset();
+          } else {
+            confirming = true;
+            render();
+          }
+        });
+        wrap.append(startAgain);
+      } else {
+        const row = el('div');
+        const yes = makeButton('Yes, forget', 'primary');
+        yes.addEventListener('click', () => {
+          confirming = false;
+          progress.reset();
+        });
+        const keep = makeButton('Keep my bugs');
+        keep.addEventListener('click', () => {
+          confirming = false;
+          render();
+        });
+        row.append(el('span', undefined, 'Forget everything? '), yes, el('span', undefined, ' '), keep);
+        wrap.append(row);
+      }
+    }
+  };
+
+  render();
+  const cleanup = progress.onChange(render);
+  return { node: wrap, cleanup };
 }
 
 /* ---------- Visitor counter (design mock) ---------- */

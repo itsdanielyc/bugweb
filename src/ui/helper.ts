@@ -1,4 +1,6 @@
+import type { Progress } from '../core/progress';
 import { el, makeButton } from './widgets';
+import './helper.css';
 
 /* Professor Hoot: original owl assistant (SVG, drawn for this site).
    Round body, spectacles, bow tie and clipboard. No real character is copied. */
@@ -25,63 +27,119 @@ const OWL_SVG = `<svg viewBox="0 0 96 112" role="img" aria-label="Professor Hoot
   <path d="M30 98 L24 104 M38 100 L34 106 M66 98 L72 104 M58 100 L62 106" stroke="#e8a33d" stroke-width="3" stroke-linecap="round"/>
 </svg>`;
 
+const helperKey = 'bugweb.helper-state';
+const hurtRemark =
+  'Oh. Very well. I shall withdraw to my office and continue watching from there, ' +
+  'which is what I was doing anyway. Everything is running correctly.';
+
 /**
  * The cartoon helper: owl plus speech balloon. On wide screens the balloon
- * starts open; on narrow screens Hoot starts small (owl only, bottom corner)
- * and the balloon opens on tap or when he has something to say. Dismissal is a
- * normal button; the footer's "Show Professor Hoot" button brings him back.
+ * starts open; on phones he starts closed (owl only) so he never covers a
+ * page's main control, and a remark waits inside until the owl is tapped.
+ * When opened on a phone he sits above the fixed STOP strip (helper.css).
+ * The first "Dismiss Professor Hoot" only wins him a
+ * hurt remark (and records the helper bug); the next press dismisses him
+ * for every page and across reloads until the footer brings him back.
  */
-export function makeHelper(message: string): {
+export function makeHelper(
+  message: string,
+  progress?: Progress,
+): {
   node: HTMLElement;
   say: (message: string) => void;
+  dismissed: () => boolean;
 } {
+  let memory: string | null = null;
+  const loadState = (): string | null => {
+    try {
+      return window.localStorage.getItem(helperKey) ?? memory;
+    } catch {
+      return memory;
+    }
+  };
+  const saveState = (value: string | null) => {
+    memory = value;
+    try {
+      if (value === null) window.localStorage.removeItem(helperKey);
+      else window.localStorage.setItem(helperKey, value);
+    } catch {
+      // Storage is blocked; the in-memory copy above still applies.
+    }
+  };
+
+  // Only the real dismissal is remembered across reloads; the warning
+  // given on a first press lasts for this visit only.
+  let dismissedState = loadState() === 'dismissed';
+  let warned = false;
+
+  const isNarrow = () => {
+    try {
+      return window.matchMedia('(max-width: 640px)').matches;
+    } catch {
+      return false;
+    }
+  };
+
   const node = el('aside', 'bw-helper');
   node.setAttribute('aria-label', 'Professor Hoot, site helper');
-  const narrow = window.matchMedia('(max-width: 640px)').matches;
-  node.dataset.open = narrow ? 'false' : 'true';
 
   const balloon = el('div', 'bw-balloon');
   balloon.id = 'bw-helper-balloon';
   const name = el('p', 'bw-helper-names', 'Professor Hoot says:');
   const text = el('p', undefined, message);
-  const dismiss = makeButton('Dismiss Professor Hoot', 'small');
-  dismiss.className += ' bw-helper-dismiss';
-  dismiss.addEventListener('click', () => node.remove());
-  balloon.append(name, text, dismiss);
 
   const toggle = el('button', 'bw-helper-toggle');
   toggle.type = 'button';
-  toggle.setAttribute('aria-expanded', String(node.dataset.open === 'true'));
   toggle.setAttribute('aria-controls', 'bw-helper-balloon');
   toggle.setAttribute('aria-label', 'Professor Hoot says — show or hide his message');
   const owl = el('div', 'bw-helper-owl');
   owl.innerHTML = OWL_SVG;
   toggle.append(owl);
-  toggle.addEventListener('click', () => {
-    const open = node.dataset.open !== 'true';
+
+  const setOpen = (open: boolean) => {
     node.dataset.open = String(open);
     toggle.setAttribute('aria-expanded', String(open));
+  };
+  setOpen(!isNarrow());
+
+  const dismissButton = makeButton('Dismiss Professor Hoot', 'small');
+  dismissButton.className += ' bw-helper-dismiss';
+  dismissButton.addEventListener('click', () => {
+    if (!warned) {
+      warned = true;
+      text.textContent = hurtRemark;
+      setOpen(true);
+      progress?.discover('helper');
+      return;
+    }
+    dismissedState = true;
+    saveState('dismissed');
+    node.remove();
   });
+  balloon.append(name, text, dismissButton);
+
+  toggle.addEventListener('click', () => setOpen(node.dataset.open !== 'true'));
 
   const row = el('div', 'bw-helper-row');
   row.append(balloon, toggle);
   node.append(row);
 
   const show = () => {
-    node.dataset.open = 'true';
-    toggle.setAttribute('aria-expanded', 'true');
+    dismissedState = false;
+    saveState(null);
     if (!node.isConnected) document.body.append(node);
+    setOpen(!isNarrow());
   };
-  const onShow = (event: Event) => {
-    const target = event.target as HTMLElement | null;
-    if (target?.id === 'bw-show-helper') show();
-  };
-  document.addEventListener('click', onShow);
+  document.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement | null)?.id === 'bw-show-helper') show();
+  });
 
-  const say = (message: string) => {
-    text.textContent = message;
-    if (node.isConnected) show();
+  const say = (next: string) => {
+    text.textContent = next;
+    if (dismissedState) return;
+    if (!node.isConnected) document.body.append(node);
+    if (!isNarrow()) setOpen(true);
   };
 
-  return { node, say };
+  return { node, say, dismissed: () => dismissedState };
 }

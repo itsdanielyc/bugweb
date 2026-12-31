@@ -107,8 +107,10 @@ export function makeWaitingRoom(onLeave: () => void): HTMLElement {
 export function makeCollapseScreen(onReboot: () => void): HTMLElement {
   const screen = el('section', 'bw-collapse');
   const panel = el('div', 'bw-collapse-panel');
+  const heading = el('h1', undefined, 'Scheduled maintenance in progress');
+  heading.tabIndex = -1;
   panel.append(
-    el('h1', undefined, 'Scheduled maintenance in progress'),
+    heading,
     el(
       'p',
       undefined,
@@ -131,40 +133,80 @@ export function makeCollapseScreen(onReboot: () => void): HTMLElement {
 }
 
 /**
- * Finale, part two: the reboot checklist. Static ticks for the design;
- * builders animate the sequence.
+ * Finale, part two: the reboot checklist really progresses, one item at a
+ * time, and "Continue" appears at the very end. The timer stops itself
+ * when the screen leaves the page. Total: under five seconds.
  */
 export function makeRebootScreen(onContinue: () => void): HTMLElement {
   const screen = el('section', 'bw-reboot');
   const inner = el('div', 'bw-reboot-inner');
-  inner.append(el('h1', undefined, 'Blimpton Reliability Systems — Reboot'));
+  const heading = el('h1', undefined, 'Blimpton Reliability Systems — Reboot');
+  heading.tabIndex = -1;
+  inner.append(heading);
 
-  const list = el('ul', 'bw-checklist');
-  const lines: [string, boolean][] = [
-    ['Memory test: 65536K OK', true],
-    ['Loading reliability modules…', true],
-    ['Calibrating uptime counter…', true],
-    ['Polishing this screen…', false],
-    ['Ready.', false],
+  const lines = [
+    'Memory test: 65536K OK',
+    'Loading reliability modules…',
+    'Calibrating uptime counter…',
+    'Polishing this screen…',
+    'Ready.',
   ];
-  for (const [text, done] of lines) {
-    const li = el('li', done ? 'bw-done' : undefined, `${done ? '✓' : '…'} ${text}`);
+  const list = el('ul', 'bw-checklist');
+  const items = lines.map((text) => {
+    const li = el('li', undefined, `… ${text}`);
     list.append(li);
-  }
+    return li;
+  });
 
   const progress = el('div', 'bw-progress');
   progress.setAttribute('role', 'progressbar');
   progress.setAttribute('aria-valuemin', '0');
   progress.setAttribute('aria-valuemax', '100');
-  progress.setAttribute('aria-valuenow', '62');
-  progress.setAttribute('aria-label', 'Reboot progress, 62 percent');
+  progress.setAttribute('aria-valuenow', '0');
+  progress.setAttribute('aria-label', 'Reboot progress, 0 percent');
   const fill = el('div', 'bw-progress-fill');
-  fill.style.width = '62%';
+  fill.style.width = '0%';
   progress.append(fill);
 
   const note = el('p', undefined, 'Please do not switch off your admiration.');
   const cont = makeButton('Continue', 'primary');
-  cont.addEventListener('click', onContinue);
+  cont.hidden = true;
+
+  let timer: number | null = null;
+  let done = 0;
+  const stop = () => {
+    if (timer !== null) {
+      window.clearInterval(timer);
+      timer = null;
+    }
+  };
+  cont.addEventListener('click', () => {
+    stop();
+    onContinue();
+  });
+
+  const step = () => {
+    if (!screen.isConnected) {
+      stop();
+      return;
+    }
+    const item = items[done];
+    if (!item) return;
+    item.className = 'bw-done';
+    item.textContent = `✓ ${lines[done]}`;
+    done += 1;
+    const percent = Math.round((done / lines.length) * 100);
+    progress.setAttribute('aria-valuenow', String(percent));
+    progress.setAttribute('aria-label', `Reboot progress, ${percent} percent`);
+    fill.style.width = `${percent}%`;
+    if (done === lines.length) {
+      stop();
+      cont.hidden = false;
+      cont.focus();
+    }
+  };
+
+  timer = window.setInterval(step, 900);
 
   inner.append(list, progress, note, cont);
   screen.append(inner);

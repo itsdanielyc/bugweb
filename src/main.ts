@@ -1,13 +1,19 @@
 import { createProgress } from './core/progress';
 import { startRouter } from './core/router';
 import { notFound, pages } from './pages';
+import { createFinale } from './ui/finale';
 import { makeHelper } from './ui/helper';
+import { createRewards } from './ui/rewards';
 import './ui/styles.css';
 
 const app = document.querySelector<HTMLElement>('#app')!;
+const progress = createProgress();
+const finale = createFinale(progress, app);
+createRewards(progress, () => finale.start(false));
 const helper = makeHelper(
   'I am Professor Hoot, Head of Watching. If you need assistance, I am here. Everything is running correctly.',
+  progress,
 );
-document.body.append(helper.node);
+if (!helper.dismissed()) document.body.append(helper.node);
 
-startRouter(app, pages, notFound, { progress: createProgress(), say: helper.say });
+startRouter(app, pages, notFound, { progress, say: helper.say });

@@ -1,0 +1,30 @@
+/* Reward layer: fixed at the top so it never covers a fixed bottom STOP. */
+.bw-rewards {
+  position: fixed;
+  top: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(32rem, calc(100vw - 1rem));
+  max-height: calc(100dvh - 7.5rem);
+  overflow-y: auto;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.bw-rewards .bw-window {
+  margin-bottom: 0;
+  max-width: none;
+  pointer-events: auto;
+}
+
+.bw-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}

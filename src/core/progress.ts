@@ -1,19 +1,27 @@
 import { bugIds, type BugId } from './catalog';
 
 const key = 'bugweb.found';
+const finaleKey = 'bugweb.finale-seen';
 
 export interface Progress {
   found(): BugId[];
   /** Records a bug and tells listeners, the first time only. */
   discover(id: BugId): void;
   onDiscover(listener: (id: BugId) => void): () => void;
+  /** Told on every change, including reset, so displays can re-render. */
+  onChange(listener: () => void): () => void;
   reset(): void;
+  /** Whether the grand-collapse finale has been shown in an earlier visit. */
+  hasSeenFinale(): boolean;
+  markFinaleSeen(): void;
 }
 
 /** Progress lives in this browser only. If storage is blocked it lasts until the page closes. */
 export function createProgress(storage: () => Storage = () => window.localStorage): Progress {
   const found = new Set<BugId>(load(storage));
   const listeners = new Set<(id: BugId) => void>();
+  const changeListeners = new Set<() => void>();
+  let finaleSeen = loadFinaleSeen(storage);
 
   const save = () => {
     try {
@@ -23,6 +31,10 @@ export function createProgress(storage: () => Storage = () => window.localStorag
     }
   };
 
+  const notifyChange = () => {
+    for (const listener of changeListeners) listener();
+  };
+
   return {
     found: () => bugIds.filter((id) => found.has(id)),
     discover(id) {
@@ -30,16 +42,45 @@ export function createProgress(storage: () => Storage = () => window.localStorag
       found.add(id);
       save();
       for (const listener of listeners) listener(id);
+      notifyChange();
     },
     onDiscover(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    onChange(listener) {
+      changeListeners.add(listener);
+      return () => changeListeners.delete(listener);
+    },
     reset() {
       found.clear();
+      finaleSeen = false;
       save();
+      try {
+        storage().removeItem(finaleKey);
+      } catch {
+        // Storage is blocked or full.
+      }
+      notifyChange();
+    },
+    hasSeenFinale: () => finaleSeen,
+    markFinaleSeen() {
+      finaleSeen = true;
+      try {
+        storage().setItem(finaleKey, '1');
+      } catch {
+        // Storage is blocked or full.
+      }
     },
   };
+}
+
+function loadFinaleSeen(storage: () => Storage): boolean {
+  try {
+    return storage().getItem(finaleKey) === '1';
+  } catch {
+    return false;
+  }
 }
 
 function load(storage: () => Storage): BugId[] {
