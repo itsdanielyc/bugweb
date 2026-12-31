@@ -1,23 +1,48 @@
 import { el, makeButton } from './widgets';
 
-/* Melted map artwork: sagging roads, a lake, and a route that droops.
-   Original SVG drawn for this site. Builders animate the melt. */
+/* Map artwork: a tidy map first, then the melted state.
+   Original SVG drawn for this site. Labels sit clear of both routes:
+   "YOU ARE HERE" is inset from the left edge, and the melted route
+   crosses the lake well above "THE LAKE". */
+export const tidyMapSvg = `<svg viewBox="0 0 560 300" role="img" aria-label="Map with a road around the lake to the Blimpton office" xmlns="http://www.w3.org/2000/svg">
+  <rect width="560" height="300" fill="#e8f2e4"/>
+  <path d="M0 210 Q140 260 280 215 T560 235 L560 300 L0 300 Z" fill="#cfe3c2"/>
+  <ellipse cx="330" cy="150" rx="135" ry="60" fill="#9ec9e8" stroke="#33527d" stroke-width="2"/>
+  <text x="330" y="156" text-anchor="middle" font-family="Verdana, sans-serif" font-size="16" fill="#0b2e6f">THE LAKE</text>
+  <path d="M120 30 L540 100" fill="none" stroke="#ffffff" stroke-width="9"/>
+  <path d="M120 30 L540 100" fill="none" stroke="#3d526e" stroke-width="2.5"/>
+  <path d="M68 248 Q210 266 330 234 Q460 202 488 140 Q506 96 545 58" fill="none" stroke="#ffffff" stroke-width="11"/>
+  <path d="M68 248 Q210 266 330 234 Q460 202 488 140 Q506 96 545 58" fill="none" stroke="#b00020" stroke-width="3" stroke-dasharray="11 7"/>
+  <circle cx="68" cy="248" r="9" fill="#0b2e6f"/>
+  <text x="68" y="278" text-anchor="middle" font-family="Verdana, sans-serif" font-size="13" font-weight="bold" fill="#14263f">YOU ARE HERE</text>
+  <path d="M545 58 l-16 3 7 11Z" fill="#14632f"/>
+  <text x="404" y="48" font-family="Verdana, sans-serif" font-size="13" font-weight="bold" fill="#14632f">BLIMPTON OFFICE</text>
+  <text x="20" y="26" font-family="Verdana, sans-serif" font-size="12" fill="#3d526e">Not to scale.</text>
+</svg>`;
+
 export const meltedMapSvg = `<svg viewBox="0 0 560 300" role="img" aria-label="Map with sagging roads and a route crossing the lake" xmlns="http://www.w3.org/2000/svg">
   <rect width="560" height="300" fill="#e8f2e4"/>
   <path d="M0 210 Q140 260 280 215 T560 235 L560 300 L0 300 Z" fill="#cfe3c2"/>
   <ellipse cx="330" cy="150" rx="135" ry="60" fill="#9ec9e8" stroke="#33527d" stroke-width="2"/>
   <path d="M300 208 q4 16 0 26 M360 206 q4 20 0 30" fill="none" stroke="#33527d" stroke-width="3"/>
-  <text x="330" y="190" text-anchor="middle" font-family="Verdana, sans-serif" font-size="16" fill="#0b2e6f">THE LAKE</text>
-  <path d="M16 258 Q120 196 210 204 T330 158 T470 132 T545 58" fill="none" stroke="#ffffff" stroke-width="11"/>
-  <path d="M16 258 Q120 196 210 204 T330 158 T470 132 T545 58" fill="none" stroke="#b00020" stroke-width="3" stroke-dasharray="11 7"/>
+  <text x="330" y="192" text-anchor="middle" font-family="Verdana, sans-serif" font-size="16" fill="#0b2e6f">THE LAKE</text>
+  <path d="M68 248 Q150 190 235 172 T330 140 T470 128 T545 58" fill="none" stroke="#ffffff" stroke-width="11"/>
+  <path d="M68 248 Q150 190 235 172 T330 140 T470 128 T545 58" fill="none" stroke="#b00020" stroke-width="3" stroke-dasharray="11 7"/>
   <path d="M120 30 Q240 98 330 82 T540 100" fill="none" stroke="#ffffff" stroke-width="9"/>
   <path d="M120 30 Q240 98 330 82 T540 100" fill="none" stroke="#3d526e" stroke-width="2.5"/>
-  <circle cx="52" cy="248" r="9" fill="#0b2e6f"/>
-  <text x="52" y="278" text-anchor="middle" font-family="Verdana, sans-serif" font-size="13" font-weight="bold" fill="#14263f">YOU ARE HERE</text>
+  <circle cx="68" cy="248" r="9" fill="#0b2e6f"/>
+  <text x="68" y="278" text-anchor="middle" font-family="Verdana, sans-serif" font-size="13" font-weight="bold" fill="#14263f">YOU ARE HERE</text>
   <path d="M545 58 l-16 3 7 11Z" fill="#14632f"/>
   <text x="404" y="48" font-family="Verdana, sans-serif" font-size="13" font-weight="bold" fill="#14632f">BLIMPTON OFFICE</text>
   <text x="20" y="26" font-family="Verdana, sans-serif" font-size="12" fill="#3d526e">Not to scale.</text>
 </svg>`;
+
+/** Tidy map panel shown before the melt. */
+export function makeTidyMap(): HTMLElement {
+  const map = el('div', 'bw-map');
+  map.innerHTML = tidyMapSvg;
+  return map;
+}
 
 /** Melted map panel for the contact page. */
 export function makeMeltedMap(): HTMLElement {
@@ -43,10 +68,14 @@ export function makeWaitingRoom(onLeave: () => void): HTMLElement {
   );
 
   const ticket = el('div', 'bw-ticket');
+  const ahead = el('span', undefined, '847');
+  ahead.dataset.testid = 'ahead';
+  const aheadLine = el('p', 'bw-fineprint');
+  aheadLine.append('Visitors ahead of you: ', ahead, ' (approximately).');
   ticket.append(
     el('p', undefined, 'Your ticket'),
     el('p', 'bw-ticket-number', 'A-1048'),
-    el('p', 'bw-fineprint', 'Visitors ahead of you: 847 (approximately).'),
+    aheadLine,
   );
 
   const progress = el('div', 'bw-progress');
