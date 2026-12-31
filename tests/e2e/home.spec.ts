@@ -71,3 +71,11 @@ test('visitor counter starts normal then misbehaves by itself', async ({ page })
   // Screen readers get one calm label, however the digits behave.
   await expect(odometer).toHaveAttribute('aria-label', 'Visitor counter');
 });
+
+test('starting the demo keeps the keyboard where it was', async ({ page }) => {
+  await page.goto('/#/');
+  const demo = page.getByRole('button', { name: 'Watch the live demo' });
+  await demo.press('Enter');
+  await expect(page.getByText('Live demo — Blimpton monitoring in action')).toBeVisible();
+  await expect(demo).toBeFocused();
+});

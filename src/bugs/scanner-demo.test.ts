@@ -68,7 +68,7 @@ test('returning from the crash restores the page, refocuses the button, and a se
   expect(main.contains(hero)).toBe(true);
   expect(hero.textContent).toContain('Page content');
   expect(document.activeElement).toBe(button);
-  expect(button.disabled).toBe(false);
+  expect(button.hasAttribute('aria-disabled')).toBe(false);
 
   button.click();
   vi.advanceTimersByTime(3700);

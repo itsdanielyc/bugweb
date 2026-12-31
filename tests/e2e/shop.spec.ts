@@ -110,3 +110,16 @@ test('the calculator refuses bad input on the right field, and shows no result',
   await expect(page.getByTestId('share')).toHaveCount(0);
   await expect(page.locator('.bw-counter-pill')).toContainText('0 of 10');
 });
+
+test('the keyboard can come back to STOP after leaving it', async ({ page }) => {
+  await page.goto('/#/shop');
+  await page.getByRole('button', { name: /^Buy/ }).first().press('Enter');
+  const stop = page.locator('#bw-stop');
+  await expect(stop).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(stop).not.toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(stop).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(stop).toBeHidden();
+});

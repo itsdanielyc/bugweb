@@ -93,3 +93,11 @@ test('under reduced motion the melted map still arrives with no running animatio
   );
   expect(running).toBe(0);
 });
+
+test('asking for directions keeps the keyboard where it was', async ({ page }) => {
+  await page.goto('/#/contact');
+  const ask = page.getByRole('button', { name: 'Get directions' });
+  await ask.press('Enter');
+  await expect(page.getByText(/heading east toward the lake/)).toBeVisible();
+  await expect(ask).toBeFocused();
+});

@@ -1,4 +1,5 @@
 import type { View } from '../core/view';
+import { makeButton } from '../ui/widgets';
 
 const latin = [
   'Lorem ipsum dolor sit amet, consectetur adipiscing elit.',
@@ -10,9 +11,7 @@ const latin = [
 /** Company history that only ever publishes more placeholder text. */
 export const placeholder: View = (root, { progress }) => {
   const history = document.createElement('div');
-  const publish = document.createElement('button');
-  publish.type = 'button';
-  publish.textContent = 'Publish final text';
+  const publish = makeButton('Publish final text', 'primary');
 
   let drafts = 0;
   const addDraft = () => {

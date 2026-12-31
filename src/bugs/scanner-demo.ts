@@ -55,7 +55,7 @@ export const scannerDemo: View = (root, { progress, say }) => {
     host().replaceChildren(...saved);
     saved = [];
     running = false;
-    button.disabled = false;
+    button.removeAttribute('aria-disabled');
     panel.hidden = true;
     lines.replaceChildren();
     button.focus();
@@ -78,7 +78,8 @@ export const scannerDemo: View = (root, { progress, say }) => {
   button.addEventListener('click', () => {
     if (running || crashed) return;
     running = true;
-    button.disabled = true;
+    // Not `disabled`, which would throw away the keyboard's place on the page.
+    button.setAttribute('aria-disabled', 'true');
     lines.replaceChildren();
     panel.hidden = false;
     say('Witness our monitoring at its most flawless.');

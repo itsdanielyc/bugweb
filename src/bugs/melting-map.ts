@@ -38,7 +38,7 @@ export const meltingMap: View = (root, { progress, say }) => {
   button.addEventListener('click', () => {
     if (melted) return;
     melted = true;
-    button.disabled = true;
+    button.setAttribute('aria-disabled', 'true');
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     if (!reduced) wrap.classList.add('bw-map-melting');
     timer = window.setTimeout(finish, reduced ? 0 : 1500);

@@ -193,7 +193,7 @@ a:hover {
 
 .bw-tagline {
   font-size: var(--bw-size-small);
-  color: var(--bw-sky);
+  color: #ffffff;
 }
 
 .bw-counter-pill {
@@ -316,6 +316,10 @@ a:hover {
   margin-bottom: 0.45rem;
 }
 
+.bw-footer-links a {
+  padding: 0.25rem 0;
+}
+
 .bw-footer p {
   margin-bottom: 0.3rem;
 }
@@ -346,23 +350,28 @@ a:hover {
   background: linear-gradient(180deg, #ffffff, #d4d4d4);
 }
 
+.bw-btn[aria-disabled="true"] {
+  opacity: 0.75;
+  cursor: default;
+}
+
 .bw-btn:active {
   border-style: inset;
   background: linear-gradient(180deg, #c6c6c6, #f0f0f0);
 }
 
 .bw-btn-primary {
-  background: linear-gradient(180deg, #5b84d6, var(--bw-navy));
+  background: linear-gradient(180deg, var(--bw-steel), var(--bw-navy));
   border-color: #b9cdec;
   color: #ffffff;
 }
 
 .bw-btn-primary:hover {
-  background: linear-gradient(180deg, #6c95e2, #16419e);
+  background: linear-gradient(180deg, #3b6fd6, #16419e);
 }
 
 .bw-btn-primary:active {
-  background: linear-gradient(180deg, var(--bw-navy), #5b84d6);
+  background: linear-gradient(180deg, var(--bw-navy), var(--bw-steel));
 }
 
 .bw-btn-gold {
@@ -372,7 +381,7 @@ a:hover {
 }
 
 .bw-btn-stop {
-  background: linear-gradient(180deg, #e5484d, var(--bw-red));
+  background: linear-gradient(180deg, #d42a2f, var(--bw-red));
   border: 4px outset #ffb3b3;
   color: #ffffff;
   font-size: 1.5rem;
@@ -582,6 +591,8 @@ a:hover {
   font-size: var(--bw-size-tiny);
   line-height: 1;
   padding: 0.15rem 0.4rem;
+  min-width: 1.75rem;
+  min-height: 1.5rem;
   user-select: none;
 }
 
@@ -617,7 +628,7 @@ a:hover {
 }
 
 .bw-fact-window .bw-window-bar {
-  background: linear-gradient(90deg, #7a5b00, var(--bw-gold));
+  background: linear-gradient(90deg, #7a5b00, #946c08);
   color: #ffffff;
 }
 

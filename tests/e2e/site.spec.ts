@@ -18,3 +18,16 @@ test('nothing is ever sent to another site', async ({ page, baseURL }) => {
   }
   expect(outside).toEqual([]);
 });
+
+test('small buttons and links are big enough to press', async ({ page }) => {
+  for (const route of ['', 'shop', 'signup', 'contact', 'about']) {
+    await page.goto(`/#/${route}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const small = await page.locator('button:visible, .bw-footer-links a, .bw-rail-links a:visible')
+      .evaluateAll((all) => all
+        .map((node) => ({ text: node.textContent, box: node.getBoundingClientRect() }))
+        .filter(({ box }) => box.width < 24 || box.height < 24)
+        .map(({ text, box }) => `${text} ${Math.round(box.width)}×${Math.round(box.height)}`));
+    expect(small).toEqual([]);
+  }
+});
