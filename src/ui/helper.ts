@@ -28,13 +28,12 @@ const OWL_SVG = `<svg viewBox="0 0 96 112" role="img" aria-label="Professor Hoot
 /**
  * The cartoon helper: owl plus speech balloon. On wide screens the balloon
  * starts open; on narrow screens Hoot starts small (owl only, bottom corner)
- * and the balloon opens on tap or when show() is called. Dismissal is a
+ * and the balloon opens on tap or when he has something to say. Dismissal is a
  * normal button; the footer's "Show Professor Hoot" button brings him back.
  */
 export function makeHelper(message: string): {
   node: HTMLElement;
-  cleanup: () => void;
-  show: () => void;
+  say: (message: string) => void;
 } {
   const node = el('aside', 'bw-helper');
   node.setAttribute('aria-label', 'Professor Hoot, site helper');
@@ -79,5 +78,10 @@ export function makeHelper(message: string): {
   };
   document.addEventListener('click', onShow);
 
-  return { node, cleanup: () => document.removeEventListener('click', onShow), show };
+  const say = (message: string) => {
+    text.textContent = message;
+    if (node.isConnected) show();
+  };
+
+  return { node, say };
 }

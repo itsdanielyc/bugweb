@@ -2,7 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { createProgress } from './progress';
 import { startRouter } from './router';
 
-const context = { progress: createProgress() };
+const context = { progress: createProgress(), say: () => {} };
 const page = (text: string, cleanup?: () => void) => ({
   title: text,
   view: (root: HTMLElement) => {

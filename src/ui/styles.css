@@ -259,6 +259,7 @@ a:hover {
 }
 
 .bw-box-title {
+  margin: 0;
   background: linear-gradient(90deg, var(--bw-window-bar), var(--bw-window-bar-2));
   color: #ffffff;
   font-weight: bold;
@@ -1028,6 +1029,11 @@ a:hover {
   .bw-shell {
     grid-template-columns: 1fr;
     padding: 0.4rem;
+  }
+
+  /* Only the menu comes before the page itself on a phone. */
+  .bw-rail-left .bw-rail-box:not(:first-child) {
+    display: none;
   }
 
   .bw-rail-left .bw-rail-links {

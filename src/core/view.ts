@@ -2,6 +2,8 @@ import type { Progress } from './progress';
 
 export interface Context {
   progress: Progress;
+  /** Professor Hoot says this, unless the visitor has dismissed him. */
+  say(message: string): void;
 }
 
 /** Undoes whatever a view started: timers, listeners outside its own element. */
