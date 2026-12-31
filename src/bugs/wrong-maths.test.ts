@@ -51,7 +51,7 @@ test('share is always wrong, for many random inputs', () => {
     const share = faultyShareCents(total, people);
     expect(Math.abs(share - correctShareCents(total, people))).toBeGreaterThan(1);
     expect(share).toBeGreaterThanOrEqual(0);
-    expect(formatMoney(share)).toMatch(/^-?\$\d+\.\d\d$/);
+    expect(formatMoney(share)).toMatch(/^\$[\d,]+\.\d\d$/);
     expect(formatMoney(share)).not.toMatch(/NaN|Infinity/);
   }
 });
@@ -59,7 +59,7 @@ test('share is always wrong, for many random inputs', () => {
 test('money formats as dollars with cents', () => {
   expect(formatMoney(0)).toBe('$0.00');
   expect(formatMoney(PRICE_CENTS)).toBe('$94.48');
-  expect(formatMoney(944800)).toBe('$9448.00');
+  expect(formatMoney(944800)).toBe('$9,448.00');
 });
 
 const mount = () => {

@@ -51,6 +51,11 @@ export function createRunawayBasket(products: BasketProduct[], context: Context)
   stop.id = 'bw-stop';
   stop.classList.add('bw-runaway-stop');
   stop.hidden = true;
+  // The basket is often off screen, so the button shows the damage. Hidden from
+  // screen readers, which would otherwise hear every item.
+  const damage = el('span', 'bw-runaway-damage');
+  damage.setAttribute('aria-hidden', 'true');
+  stop.append(damage);
 
   const emptyButton = makeButton('Empty basket', 'small');
   node.append(summary, status, countLine, totalLine, emptyButton, stop);
@@ -67,6 +72,7 @@ export function createRunawayBasket(products: BasketProduct[], context: Context)
   const render = () => {
     countEl.textContent = String(totalItems());
     totalLine.textContent = `Order total so far: ${formatMoney(totalCents())}`;
+    damage.textContent = `${totalItems()} items, ${formatMoney(totalCents())}`;
     if (totalItems() === 0) {
       summary.replaceChildren(
         el('p', 'bw-basket-line', 'Your basket is empty. A fine place for it to stay.'),

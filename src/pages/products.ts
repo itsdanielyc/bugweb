@@ -1,9 +1,7 @@
 /* Product drawings: original simple SVG line icons for the Megastore.
    Every product is priced at $94.48. */
 
-import { PRICE_CENTS, formatMoney } from '../bugs/megastore';
-
-export { PRICE_CENTS, formatMoney };
+import { PRICE_CENTS } from '../bugs/megastore';
 
 export const productArt: Record<string, string> = {
   mug: `<svg viewBox="0 0 80 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="20" width="32" height="34" fill="#dbe6f2" stroke="#0b2e6f" stroke-width="3"/><path d="M50 28q14 2 10 12t-10 8" fill="none" stroke="#0b2e6f" stroke-width="3"/><path d="M28 14q3-5 0-8M38 14q3-5 0-8" fill="none" stroke="#33527d" stroke-width="2.5"/></svg>`,

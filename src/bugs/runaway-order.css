@@ -22,3 +22,8 @@
   font-weight: bold;
   color: var(--bw-navy-dark);
 }
+
+.bw-runaway-damage {
+  display: block;
+  font-size: var(--bw-size-base);
+}

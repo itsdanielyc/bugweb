@@ -5,11 +5,9 @@ import './megastore.css';
 /** Every Megastore product costs exactly this much, in cents. */
 export const PRICE_CENTS = 9448;
 
-/** Formats integer cents as dollars with cents, e.g. $94.48 (no separators). */
+/** Formats integer cents as dollars, e.g. $20,029.76. */
 export function formatMoney(cents: number): string {
-  const sign = cents < 0 ? '-' : '';
-  const abs = Math.abs(Math.round(cents));
-  return `${sign}$${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, '0')}`;
+  return (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
 }
 
 const priceOf = (card: HTMLElement): number => Number(card.dataset.priceCents ?? 0);

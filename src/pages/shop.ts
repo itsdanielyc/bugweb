@@ -1,9 +1,9 @@
-import { createMegastoreSort } from '../bugs/megastore';
+import { createMegastoreSort, formatMoney, PRICE_CENTS } from '../bugs/megastore';
 import { createRunawayBasket } from '../bugs/runaway-order';
 import { createWrongMaths } from '../bugs/wrong-maths';
 import { el, makeButton } from '../ui/widgets';
 import { framed } from './framed';
-import { formatMoney, PRICE_CENTS, productArt, products } from './products';
+import { productArt, products } from './products';
 
 /** Shop page. The three jokes live in src/bugs; this page places them. */
 export const shopView = framed('shop', (main, context) => {
