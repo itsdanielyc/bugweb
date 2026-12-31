@@ -1,0 +1,13 @@
+.bw-megastore-sort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bw-gap);
+  align-items: center;
+  margin-bottom: var(--bw-gap-lg);
+}
+
+.bw-megastore-status {
+  margin: 0;
+  font-weight: bold;
+  color: var(--bw-navy-dark);
+}

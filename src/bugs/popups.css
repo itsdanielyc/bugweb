@@ -1,0 +1,26 @@
+/* Offer windows (popups bug): in-flow, slightly overlapping, never modal. */
+
+.bw-popups .bw-window {
+  max-width: min(30rem, 100%);
+}
+
+/* Each new offer nudges over the one before, still fully in the page flow
+   so scrolling and leaving remain perfectly possible. */
+.bw-popups .bw-window + .bw-window {
+  margin-top: calc(-1 * var(--bw-gap-lg));
+  margin-left: min(2rem, 6%);
+}
+
+.bw-popups .bw-window-bar {
+  flex-wrap: wrap;
+}
+
+button.bw-window-fake-close {
+  font-family: var(--bw-font-body);
+  cursor: pointer;
+}
+
+.bw-popup-note {
+  color: var(--bw-red-dark);
+  font-weight: bold;
+}

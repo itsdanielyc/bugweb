@@ -1,0 +1,53 @@
+/* Room for balloon plus owl so neither clips at the right edge. */
+body > .bw-helper {
+  width: min(21rem, calc(100vw - 1.5rem));
+}
+
+body > .bw-helper .bw-helper-toggle {
+  position: relative;
+}
+
+/* Unread sign on the closed owl: he never opens by himself on a phone,
+   but the visitor can see he has something to say. Clears when opened. */
+body > .bw-helper .bw-helper-badge {
+  display: none;
+  position: absolute;
+  top: -0.4rem;
+  right: -0.4rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--bw-red);
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+body > .bw-helper[data-unread="true"] .bw-helper-badge {
+  display: block;
+}
+
+/* On phones Hoot sits near the bottom, rising above the fixed STOP strip
+   only while that strip is showing. */
+@media (max-width: 640px) {
+  body > .bw-helper {
+    bottom: 0.75rem;
+  }
+
+  body:has(.bw-runaway-stop:not([hidden])) > .bw-helper {
+    bottom: 7.25rem;
+  }
+
+  body > .bw-helper[data-open="true"] {
+    width: min(21rem, calc(100vw - 1rem));
+  }
+
+  /* Closed, he hugs the corner instead of floating mid-screen. */
+  body > .bw-helper[data-open="false"] .bw-helper-row {
+    justify-content: flex-end;
+  }
+}

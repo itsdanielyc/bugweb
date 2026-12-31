@@ -1,0 +1,119 @@
+/* Finale motion: every piece of the page comes loose in turn and falls
+   off the bottom in its own direction, once, over about two seconds. */
+html.bw-collapsing {
+  /* Sideways only: scrolling up and down must keep working. */
+  overflow-x: hidden;
+}
+
+.bw-fall-l {
+  animation: bw-fall-l 1.3s ease-in forwards;
+}
+
+.bw-fall-c {
+  animation: bw-fall-c 1.3s ease-in forwards;
+}
+
+.bw-fall-r {
+  animation: bw-fall-r 1.3s ease-in forwards;
+}
+
+@keyframes bw-fall-l {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-38vw, 108vh) rotate(-16deg);
+    opacity: 0;
+  }
+}
+
+@keyframes bw-fall-c {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(3vw, 112vh) rotate(3deg);
+    opacity: 0;
+  }
+}
+
+@keyframes bw-fall-r {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(38vw, 108vh) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+.bw-reboot .bw-progress-fill {
+  transition: width 0.6s linear;
+}
+
+.bw-collapse-status {
+  list-style: none;
+  margin: 0 0 var(--bw-gap);
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #000000;
+  background: #101418;
+  color: #d7e6f5;
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-small);
+}
+
+.bw-collapse-status li {
+  margin-bottom: 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.bw-debris-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  justify-content: center;
+  width: 100%;
+  max-width: 36rem;
+}
+
+.bw-debris {
+  border: 2px solid #000000;
+  background: var(--bw-paper);
+  color: var(--bw-navy-dark);
+  font-weight: bold;
+  font-size: var(--bw-size-small);
+  padding: 0.45rem 0.7rem;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+}
+
+.bw-debris:nth-child(1) {
+  transform: rotate(-6deg) translateY(0.4rem);
+}
+
+.bw-debris:nth-child(2) {
+  transform: rotate(4deg);
+}
+
+.bw-debris:nth-child(3) {
+  transform: rotate(-2deg) translateY(0.7rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bw-fall-l,
+  .bw-fall-c,
+  .bw-fall-r {
+    animation: none;
+  }
+}

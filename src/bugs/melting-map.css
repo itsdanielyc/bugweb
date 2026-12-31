@@ -1,0 +1,31 @@
+/* Melting map: a slow, visible sag over about a second and a half,
+   then the drooping melted artwork takes over. */
+.bw-map-melting .bw-map {
+  animation: bw-map-sag 1500ms ease-in forwards;
+  transform-origin: 50% 100%;
+}
+
+@keyframes bw-map-sag {
+  from {
+    transform: scaleY(1) skewX(0deg) rotate(0deg);
+  }
+  to {
+    transform: scaleY(0.8) skewX(-3deg) rotate(-1.2deg);
+  }
+}
+
+.bw-map-directions {
+  margin: var(--bw-gap) 0;
+  padding-left: 1.5rem;
+  font-size: var(--bw-size-small);
+}
+
+.bw-map-directions li {
+  margin-bottom: 0.3rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bw-map-melting .bw-map {
+    animation: none;
+  }
+}
