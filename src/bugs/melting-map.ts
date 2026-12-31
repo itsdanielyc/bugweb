@@ -39,13 +39,7 @@ export const meltingMap: View = (root, { progress, say }) => {
     if (melted) return;
     melted = true;
     button.disabled = true;
-    const reduced = ((): boolean => {
-      try {
-        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      } catch {
-        return false;
-      }
-    })();
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     if (!reduced) wrap.classList.add('bw-map-melting');
     timer = window.setTimeout(finish, reduced ? 0 : 900);
   });

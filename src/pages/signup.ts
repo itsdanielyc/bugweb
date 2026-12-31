@@ -1,5 +1,5 @@
 import { createWaitingRoom, makeSecurityQuestion } from '../bugs/waiting-room';
-import { makePhantomBirthday, type PhantomBirthday } from '../bugs/phantom-birthday';
+import { makePhantomBirthday } from '../bugs/phantom-birthday';
 import { el, makeButton, makeField } from '../ui/widgets';
 import { framed } from './framed';
 
@@ -67,7 +67,7 @@ export const signupView = framed('signup', (main, context) => {
     const emailField = makeField({ id: 'su-email', label: 'Email address', type: 'email' });
     emailField.querySelector<HTMLInputElement>('input')!.autocomplete = 'off';
 
-    const phantom: PhantomBirthday = makePhantomBirthday({
+    const phantom = makePhantomBirthday({
       progress: context.progress,
       onAccept: (birthday) => {
         if (acceptTimer !== undefined) return;
@@ -90,7 +90,6 @@ export const signupView = framed('signup', (main, context) => {
 
     form.append(nameField, emailField, phantom.node, makeSecurityQuestion(), join);
     stage.append(form);
-    cleanupStage = phantom.cleanup;
     if (focusFirst) nameInput.focus();
   };
 

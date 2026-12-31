@@ -55,7 +55,6 @@ export interface PhantomBirthday {
   node: HTMLElement;
   /** Checks the chosen date. Returns true when a never-was date was accepted. */
   submit: () => boolean;
-  cleanup: () => void;
 }
 
 function makeSelect(
@@ -182,5 +181,5 @@ export function makePhantomBirthday({
     return true;
   };
 
-  return { node, submit, cleanup: () => {} };
+  return { node, submit };
 }
