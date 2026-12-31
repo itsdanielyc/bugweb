@@ -1,7 +1,10 @@
-import { el, makeBugCollection, makeButton, makeVisitorCounter, makeWindow } from '../ui/widgets';
+import { scannerDemo } from '../bugs/scanner-demo';
+import { popups } from '../bugs/popups';
+import { visitorCounter } from '../bugs/visitor-counter';
+import { el, makeBugCollection } from '../ui/widgets';
 import { framed } from './framed';
 
-/** Home page. The demo button, popup and counter are placed here for builders. */
+/** Home page. The demo, popups and counter bugs are placed here. */
 export const homeView = framed('', (main, context) => {
   /* Hero */
   const hero = el('section', 'bw-hero');
@@ -20,10 +23,9 @@ export const homeView = framed('', (main, context) => {
   ]) {
     boasts.append(el('li', undefined, boast));
   }
-  const demoButton = makeButton('Watch the live demo', 'primary');
   const heroActions = el('div', 'bw-hero-actions');
+  const scannerCleanup = scannerDemo(heroActions, context);
   heroActions.append(
-    demoButton,
     el('span', 'bw-new-sticker', 'NEW!'),
     el('span', 'bw-fineprint', 'See Blimpton monitoring in action.'),
   );
@@ -34,22 +36,15 @@ export const homeView = framed('', (main, context) => {
   );
   hero.append(heroHeading, heroIntro, boasts, heroActions, fineprint);
 
-  /* Special-offer window (popup bug surface). Fake closes are decorative
-     spans; the labelled close button is real and working. */
-  const offer = makeWindow({
-    title: 'SPECIAL OFFER',
-    fakeCloses: 3,
-    body: [
-      el('p', undefined, 'CONGRATULATIONS! You are visitor number 148 today. Claim your introductory reliability package now.'),
-      el('p', undefined, 'Introductory packages from $94.48. See the Megastore for details.'),
-    ],
-  });
+  /* Special-offer windows (popup bug). */
+  const offersSlot = el('div');
+  const popupsCleanup = popups(offersSlot, context);
 
   const columns = el('div', 'bw-columns');
 
   const counterPanel = el('section', 'bw-panel');
   counterPanel.append(el('p', 'bw-panel-title', 'Visitor Counter'));
-  counterPanel.append(makeVisitorCounter());
+  const counterCleanup = visitorCounter(counterPanel, context);
 
   const quotePanel = el('section', 'bw-panel');
   quotePanel.append(el('p', 'bw-panel-title', 'What Our Customers Say'));
@@ -74,5 +69,11 @@ export const homeView = framed('', (main, context) => {
     'Home page last updated 11:58 p.m. server time. Corrections welcome by post.',
   );
 
-  main.append(hero, offer, columns, collectionPanel, updated);
+  main.append(hero, offersSlot, columns, collectionPanel, updated);
+
+  return () => {
+    scannerCleanup?.();
+    popupsCleanup?.();
+    counterCleanup?.();
+  };
 });

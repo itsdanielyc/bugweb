@@ -40,24 +40,30 @@ export function makeButton(
 
 export interface WindowOptions {
   title: string;
-  /** Fake decorative closes shown as spans (never focusable). */
+  /** Fake closes: real buttons labelled "×" whose action the caller supplies. */
   fakeCloses?: number;
+  /** Called with this window when a fake close is pressed. */
+  onFakeClose?: (win: HTMLElement) => void;
   body: HTMLElement[];
 }
 
 /**
  * Era in-page window with a grey title bar. The real close is an ordinary
  * button labelled in words ("Close this window") and removes the window.
- * Fake closes are spans on purpose: keyboard users must not land on them.
+ * Fake closes are real buttons named "×" too, so keyboard and screen-reader
+ * users meet the joke head-on; what they do is up to the caller.
  */
-export function makeWindow({ title, fakeCloses = 0, body }: WindowOptions): HTMLElement {
+export function makeWindow({ title, fakeCloses = 0, onFakeClose, body }: WindowOptions): HTMLElement {
   const win = el('section', 'bw-window');
   win.setAttribute('aria-label', title);
 
   const bar = el('div', 'bw-window-bar');
   bar.append(el('span', 'bw-window-title', title));
   for (let i = 0; i < fakeCloses; i += 1) {
-    bar.append(el('span', 'bw-window-fake-close', '×'));
+    const fakeClose = el('button', 'bw-window-fake-close', '×');
+    fakeClose.type = 'button';
+    fakeClose.addEventListener('click', () => onFakeClose?.(win));
+    bar.append(fakeClose);
   }
   const close = el('button', 'bw-window-close', 'Close this window');
   close.type = 'button';
@@ -183,12 +189,16 @@ export function makeBugCollection(progress: Progress): HTMLElement {
 
 /* ---------- Visitor counter (design mock) ---------- */
 
-/** Odometer-style visitor counter. Static digits; builders make it haywire. */
+/**
+ * Odometer-style visitor counter. The accessible label is deliberately
+ * static ("Visitor counter"): the digits may change whatever they like
+ * without announcing every change to screen readers.
+ */
 export function makeVisitorCounter(digits = '0000148'): HTMLElement {
   const wrap = el('div');
   const digitsEl = el('span', 'bw-odometer', digits);
   digitsEl.setAttribute('role', 'img');
-  digitsEl.setAttribute('aria-label', `Visitor counter reads ${digits}`);
+  digitsEl.setAttribute('aria-label', 'Visitor counter');
   const caption = el(
     'p',
     'bw-fineprint',

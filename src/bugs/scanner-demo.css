@@ -1,0 +1,28 @@
+/* Live-demo panel (scanner-demo bug). Layout only; no animation. */
+
+.bw-scanner-panel {
+  flex-basis: 100%;
+  width: 100%;
+  margin-top: var(--bw-gap);
+  border: 2px inset var(--bw-panel-line);
+  background: var(--bw-panel);
+  padding: var(--bw-pad-lg);
+}
+
+.bw-scanner-title {
+  font-weight: bold;
+  color: var(--bw-navy);
+  margin-bottom: var(--bw-gap);
+}
+
+.bw-scanner-lines {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-small);
+}
+
+.bw-scanner-lines li {
+  margin-bottom: 0.3rem;
+  overflow-wrap: anywhere;
+}
