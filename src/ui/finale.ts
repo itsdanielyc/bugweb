@@ -30,6 +30,7 @@ export function createFinale(
       'hashchange',
       () => {
         window.clearTimeout(falling);
+        document.documentElement.classList.remove('bw-collapsing');
         running = false;
       },
       { once: true },
@@ -51,6 +52,7 @@ export function createFinale(
     };
 
     const showCollapse = () => {
+      document.documentElement.classList.remove('bw-collapsing');
       const screen = makeCollapseScreen(beginReboot);
       app.replaceChildren(screen);
       screen.querySelector<HTMLButtonElement>('button')?.focus();
@@ -61,16 +63,21 @@ export function createFinale(
       return;
     }
 
-    const pieces = app.querySelectorAll('.bw-header, .bw-ticker, .bw-shell, .bw-footer');
+    const pieces = app.querySelectorAll(
+      '.bw-header, .bw-ticker, .bw-rail-box, .bw-panel, .bw-window, .bw-hero, .bw-main, .bw-footer',
+    );
     if (pieces.length === 0) {
       showCollapse();
       return;
     }
+    // No sideways scrollbar while pieces leave in different directions.
+    document.documentElement.classList.add('bw-collapsing');
+    const dirs = ['bw-fall-l', 'bw-fall-c', 'bw-fall-r'];
     pieces.forEach((piece, index) => {
-      piece.classList.add('bw-falling');
-      (piece as HTMLElement).style.animationDelay = `${index * 140}ms`;
+      piece.classList.add(dirs[index % dirs.length]!);
+      (piece as HTMLElement).style.animationDelay = `${index * 70}ms`;
     });
-    falling = window.setTimeout(showCollapse, 2000);
+    falling = window.setTimeout(showCollapse, 2300);
   };
 
   document.addEventListener('bw:show-collapse', () => start(true));

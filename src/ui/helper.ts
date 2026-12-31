@@ -88,13 +88,18 @@ export function makeHelper(
   toggle.setAttribute('aria-label', 'Professor Hoot says — show or hide his message');
   const owl = el('div', 'bw-helper-owl');
   owl.innerHTML = OWL_SVG;
-  toggle.append(owl);
+  const badge = el('span', 'bw-helper-badge', '!');
+  badge.setAttribute('aria-hidden', 'true');
+  toggle.append(owl, badge);
 
   const setOpen = (open: boolean) => {
     node.dataset.open = String(open);
     toggle.setAttribute('aria-expanded', String(open));
+    if (open) node.dataset.unread = 'false';
   };
   setOpen(!isNarrow());
+  // On a phone he starts closed with a greeting waiting: show the sign.
+  node.dataset.unread = String(isNarrow());
 
   const dismissButton = makeButton('Dismiss Professor Hoot', 'small');
   dismissButton.className += ' bw-helper-dismiss';
@@ -134,6 +139,7 @@ export function makeHelper(
     if (dismissedState) return;
     if (!node.isConnected) document.body.append(node);
     if (!isNarrow()) setOpen(true);
+    else if (node.dataset.open !== 'true') node.dataset.unread = 'true';
   };
 
   return { node, say, dismissed: () => dismissedState };

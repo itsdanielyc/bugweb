@@ -87,7 +87,7 @@ export const popups: View = (root, { progress, say }) => {
       const bodyEl = win.querySelector('.bw-window-body');
       if (bodyEl && !win.querySelector('.bw-popup-note')) {
         bodyEl.append(
-          el('p', 'bw-popup-note', 'That × is purely decorative. Six offers is, frankly, plenty.'),
+          el('p', 'bw-popup-note', 'Our offers department thanks you for your interest in every offer.'),
         );
       }
       if (!saidFull) {

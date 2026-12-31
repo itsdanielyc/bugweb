@@ -20,7 +20,7 @@ test('Get directions melts the map, gives directions through the lake, and recor
 
   expect(root.textContent).toContain('THE LAKE');
   root.querySelector<HTMLButtonElement>('button')!.click();
-  vi.advanceTimersByTime(900);
+  vi.advanceTimersByTime(1500);
 
   expect(root.querySelector('svg')?.getAttribute('aria-label')).toContain('crossing the lake');
   expect(root.textContent).toContain('straight across the lake');

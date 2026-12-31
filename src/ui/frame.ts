@@ -60,7 +60,8 @@ export function makeFrame(
 
   const ticker = el('div', 'bw-ticker');
   ticker.setAttribute('aria-label', `News: ${TICKER}`);
-  const tickerInner = el('span', 'bw-ticker-inner', TICKER);
+  // Duplicated so the loop is seamless and a headline is in view at once.
+  const tickerInner = el('span', 'bw-ticker-inner', TICKER + TICKER);
   tickerInner.setAttribute('aria-hidden', 'true');
   ticker.append(tickerInner);
 

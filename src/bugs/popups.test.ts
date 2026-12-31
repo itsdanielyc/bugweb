@@ -49,7 +49,7 @@ test('never more than six windows; a fake close at six is harmless and funny', (
 
   expect(windows().length).toBeLessThanOrEqual(6);
   expect(windows()).toHaveLength(6);
-  expect(windows()[0]!.querySelector('.bw-popup-note')!.textContent).toMatch(/decorative/);
+  expect(windows()[0]!.querySelector('.bw-popup-note')!.textContent).toMatch(/offers department/);
 });
 
 test('every window closes with its real button, focus lands somewhere sensible, none reappear', () => {
