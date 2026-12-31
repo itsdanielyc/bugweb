@@ -861,7 +861,7 @@ a:hover {
 
 .bw-collapse {
   background: #232323 radial-gradient(circle, rgba(255, 255, 255, 0.14) 1px, transparent 1.6px);
-  background-size: auto, 16px 16px;
+  background-size: 16px 16px;
   padding: 1.5rem 1rem 2.5rem;
   min-height: 100dvh;
   display: flex;
