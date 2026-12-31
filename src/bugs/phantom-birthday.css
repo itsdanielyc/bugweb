@@ -1,0 +1,44 @@
+/* Phantom birthday: three selects in a row that wraps on narrow screens. */
+.bw-phantom-birthday {
+  border: 1px solid var(--bw-panel-line);
+  background: var(--bw-panel);
+  margin: 0 0 var(--bw-gap);
+  padding: var(--bw-pad-lg);
+  max-width: 24rem;
+}
+
+.bw-phantom-birthday legend {
+  font-weight: bold;
+  font-size: var(--bw-size-small);
+  padding: 0 0.3rem;
+}
+
+.bw-phantom-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--bw-gap);
+}
+
+.bw-phantom-field {
+  flex: 1 1 6.5rem;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.bw-phantom-message {
+  margin: var(--bw-gap) 0 0;
+  font-size: var(--bw-size-small);
+  font-weight: bold;
+}
+
+.bw-phantom-message-error {
+  color: var(--bw-red);
+}
+
+.bw-phantom-message-ok {
+  color: var(--bw-green);
+}
+
+.bw-phantom-suggestion {
+  margin-top: var(--bw-gap);
+}
