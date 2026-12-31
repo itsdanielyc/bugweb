@@ -1,0 +1,15 @@
+/* Room for balloon plus owl so neither clips at the right edge. */
+body > .bw-helper {
+  width: min(21rem, calc(100vw - 1.5rem));
+}
+
+/* On phones Hoot sits above the fixed bottom STOP strip, never over it. */
+@media (max-width: 640px) {
+  body > .bw-helper {
+    bottom: 6.75rem;
+  }
+
+  body > .bw-helper[data-open="true"] {
+    width: min(21rem, calc(100vw - 1rem));
+  }
+}

@@ -28,6 +28,26 @@ test.each(['not json', '{"a":1}', '["no-such-bug", 7]', 'null'])('ignores damage
   expect(createProgress().found()).toEqual([]);
 });
 
+test('change listeners hear discoveries and resets until unsubscribed', () => {
+  const progress = createProgress();
+  const listener = vi.fn();
+  const off = progress.onChange(listener);
+  progress.discover('helper');
+  progress.reset();
+  off();
+  progress.discover('popups');
+  expect(listener).toHaveBeenCalledTimes(2);
+});
+
+test('finale flag survives a reload and reset clears it', () => {
+  const progress = createProgress();
+  expect(progress.hasSeenFinale()).toBe(false);
+  progress.markFinaleSeen();
+  expect(createProgress().hasSeenFinale()).toBe(true);
+  progress.reset();
+  expect(createProgress().hasSeenFinale()).toBe(false);
+});
+
 test('still works when the browser blocks storage', () => {
   const progress = createProgress(() => {
     throw new Error('blocked');
