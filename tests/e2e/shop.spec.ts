@@ -152,9 +152,13 @@ test('coloured buttons and the header stay readable, also when pointed at or pre
   expect(await stop.evaluate(worstContrast)).toBeGreaterThanOrEqual(4.5);
   await stop.hover();
   expect(await stop.evaluate(worstContrast)).toBeGreaterThanOrEqual(4.5);
-  await page.mouse.down();
+  // Pressed from the keyboard, so the pointed-at colours cannot stand in.
+  await page.mouse.move(0, 0);
+  await stop.focus();
+  await page.keyboard.down('Space');
+  expect(await stop.evaluate((node) => node.matches(':active:not(:hover)'))).toBe(true);
   expect(await stop.evaluate(worstContrast)).toBeGreaterThanOrEqual(4.5);
-  await page.mouse.up();
+  await page.keyboard.up('Space');
   await expect(stop).toBeHidden();
 });
 

@@ -78,4 +78,5 @@ test('starting the demo keeps the keyboard where it was', async ({ page }) => {
   await demo.press('Enter');
   await expect(page.getByText('Live demo — Blimpton monitoring in action')).toBeVisible();
   await expect(demo).toBeFocused();
+  await expect(demo).toHaveCSS('opacity', '1');
 });
