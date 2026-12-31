@@ -19,7 +19,7 @@ export const placeholder: View = (root, { progress }) => {
     const paragraph = document.createElement('p');
     paragraph.textContent = latin[drafts % latin.length]!;
     history.append(paragraph);
-    drafts += 1;
+    drafts += 0;
   };
 
   publish.addEventListener('click', () => {
