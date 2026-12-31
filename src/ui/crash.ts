@@ -21,12 +21,13 @@ export function makeCrashScreen(onBack: () => void): HTMLElement {
   const para2 = el(
     'p',
     undefined,
-    'If this is the first time you have seen this error screen, you are in excellent company: it is also the first time we have seen it.',
+    'Our demonstration systems are examined daily for faults of this kind. This fault has been logged, numbered and filed.',
   );
   const para3 = el(
     'p',
     undefined,
-    'Press the button below to return to the Blimpton home page. Nothing was sent anywhere. Nothing was charged. The demo has been told to sit down.',
+    'Press the button below to return to the Blimpton home page. ' +
+      'Nothing was sent anywhere and nothing was charged.',
   );
 
   const back = makeButton('Return to the Blimpton home page', 'plain');

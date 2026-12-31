@@ -1,4 +1,5 @@
 import { bugIds, bugs } from '../core/catalog';
+import type { Fact } from '../core/facts';
 import type { Progress } from '../core/progress';
 
 /** Small DOM helper shared by the design pieces. Static copy only. */
@@ -101,8 +102,11 @@ export function makeField(
   if (describedBy.length) input.setAttribute('aria-describedby', describedBy.join(' '));
 
   wrap.append(labelEl, input);
-  if (hint) wrap.append(el('p', 'bw-field-hint', hint));
-  wrap.querySelector('p')?.setAttribute('id', `${id}-hint`);
+  if (hint) {
+    const hintEl = el('p', 'bw-field-hint', hint);
+    hintEl.id = `${id}-hint`;
+    wrap.append(hintEl);
+  }
   if (error) {
     const errorEl = el('p', 'bw-field-error', error);
     errorEl.id = `${id}-error`;
@@ -113,21 +117,29 @@ export function makeField(
 
 /* ---------- Fact card ---------- */
 
-export interface FactOptions {
-  /** FAKE SAMPLE copy for design. Builders supply the real incident text. */
-  title: string;
-  body: string;
-  source?: string;
-}
+/**
+ * "This really happened" reward, shown as an in-page window when a
+ * real-world bug is found. The source is a real link from core/facts.ts.
+ */
+export function makeFactCard(fact: Fact): HTMLElement {
+  const headline = el('h3', 'bw-fact-headline', fact.headline);
+  const year = el('p', undefined, `Year: `);
+  year.append(el('span', 'bw-fact-year', fact.year));
+  const story = el('p', undefined, fact.story);
 
-/** "This really happened" card, shown when a real-world bug is found. */
-export function makeFactCard({ title, body, source }: FactOptions): HTMLElement {
-  const card = el('article', 'bw-fact');
-  card.append(el('span', 'bw-fact-badge', 'THIS REALLY HAPPENED'));
-  const heading = el('h3', undefined, title);
-  card.append(heading, el('p', undefined, body));
-  if (source) card.append(el('p', 'bw-fact-source', source));
-  return card;
+  const sourceLine = el('p', 'bw-fact-source', 'Source: ');
+  const link = el('a', undefined, fact.source.name);
+  link.href = fact.source.url;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  sourceLine.append(link);
+
+  const win = makeWindow({
+    title: 'THIS REALLY HAPPENED!',
+    body: [headline, year, story, sourceLine],
+  });
+  win.classList.add('bw-fact-window');
+  return win;
 }
 
 /* ---------- Bug counter + collection ---------- */

@@ -1,0 +1,143 @@
+import { el, makeButton } from './widgets';
+
+/* Melted map artwork: sagging roads, a lake, and a route that droops.
+   Original SVG drawn for this site. Builders animate the melt. */
+export const meltedMapSvg = `<svg viewBox="0 0 560 300" role="img" aria-label="Map with sagging roads and a route crossing the lake" xmlns="http://www.w3.org/2000/svg">
+  <rect width="560" height="300" fill="#e8f2e4"/>
+  <path d="M0 210 Q140 260 280 215 T560 235 L560 300 L0 300 Z" fill="#cfe3c2"/>
+  <ellipse cx="330" cy="150" rx="135" ry="60" fill="#9ec9e8" stroke="#33527d" stroke-width="2"/>
+  <path d="M300 208 q4 16 0 26 M360 206 q4 20 0 30" fill="none" stroke="#33527d" stroke-width="3"/>
+  <text x="330" y="190" text-anchor="middle" font-family="Verdana, sans-serif" font-size="16" fill="#0b2e6f">THE LAKE</text>
+  <path d="M16 258 Q120 196 210 204 T330 158 T470 132 T545 58" fill="none" stroke="#ffffff" stroke-width="11"/>
+  <path d="M16 258 Q120 196 210 204 T330 158 T470 132 T545 58" fill="none" stroke="#b00020" stroke-width="3" stroke-dasharray="11 7"/>
+  <path d="M120 30 Q240 98 330 82 T540 100" fill="none" stroke="#ffffff" stroke-width="9"/>
+  <path d="M120 30 Q240 98 330 82 T540 100" fill="none" stroke="#3d526e" stroke-width="2.5"/>
+  <circle cx="52" cy="248" r="9" fill="#0b2e6f"/>
+  <text x="52" y="278" text-anchor="middle" font-family="Verdana, sans-serif" font-size="13" font-weight="bold" fill="#14263f">YOU ARE HERE</text>
+  <path d="M545 58 l-16 3 7 11Z" fill="#14632f"/>
+  <text x="404" y="48" font-family="Verdana, sans-serif" font-size="13" font-weight="bold" fill="#14632f">BLIMPTON OFFICE</text>
+  <text x="20" y="26" font-family="Verdana, sans-serif" font-size="12" fill="#3d526e">Not to scale.</text>
+</svg>`;
+
+/** Melted map panel for the contact page. */
+export function makeMeltedMap(): HTMLElement {
+  const map = el('div', 'bw-map');
+  map.innerHTML = meltedMapSvg;
+  return map;
+}
+
+/**
+ * Endless waiting room look: numbered ticket, queue position and a full
+ * progress bar. The way out is a real button. Builders own the waiting.
+ */
+export function makeWaitingRoom(onLeave: () => void): HTMLElement {
+  const room = el('section', 'bw-waiting');
+  room.setAttribute('aria-label', 'Waiting room');
+
+  const intro = el('h2', undefined, 'Please wait');
+  const text = el(
+    'p',
+    undefined,
+    'Capacity is limited and our Member Services team is assisting earlier visitors. ' +
+      'Your place in the queue is held below. Average wait: 4 minutes.',
+  );
+
+  const ticket = el('div', 'bw-ticket');
+  ticket.append(
+    el('p', undefined, 'Your ticket'),
+    el('p', 'bw-ticket-number', 'A-1048'),
+    el('p', 'bw-fineprint', 'Visitors ahead of you: 847 (approximately).'),
+  );
+
+  const progress = el('div', 'bw-progress');
+  progress.setAttribute('role', 'progressbar');
+  progress.setAttribute('aria-valuemin', '0');
+  progress.setAttribute('aria-valuemax', '100');
+  progress.setAttribute('aria-valuenow', '12');
+  progress.setAttribute('aria-label', 'Queue progress, 12 percent');
+  const fill = el('div', 'bw-progress-fill');
+  fill.style.width = '12%';
+  progress.append(fill);
+
+  const note = el(
+    'p',
+    'bw-fineprint',
+    'Please keep this tab open. Your ticket number will be called in order.',
+  );
+  const leave = makeButton('Leave the waiting room', 'primary');
+  leave.addEventListener('click', onLeave);
+
+  room.append(intro, text, ticket, progress, note, leave);
+  return room;
+}
+
+/**
+ * Finale, part one: the whole site has collapsed. One static, tilted panel:
+ * builders own the collapse motion. Copy stays sincerely corporate.
+ */
+export function makeCollapseScreen(onReboot: () => void): HTMLElement {
+  const screen = el('section', 'bw-collapse');
+  const panel = el('div', 'bw-collapse-panel');
+  panel.append(
+    el('h1', undefined, 'Scheduled maintenance in progress'),
+    el(
+      'p',
+      undefined,
+      'Blimpton Reliability Systems is increasing reliability further. ' +
+        'All services will resume shortly. We apologise for any inconvenience ' +
+        'and thank you for choosing Blimpton.',
+    ),
+    el(
+      'p',
+      'bw-fineprint',
+      'Engineers are on site. Estimated completion: shortly. ' +
+        'Uptime guarantee terms apply.',
+    ),
+  );
+  const reboot = makeButton('Begin reboot', 'primary');
+  reboot.addEventListener('click', onReboot);
+  panel.append(reboot);
+  screen.append(panel);
+  return screen;
+}
+
+/**
+ * Finale, part two: the reboot checklist. Static ticks for the design;
+ * builders animate the sequence.
+ */
+export function makeRebootScreen(onContinue: () => void): HTMLElement {
+  const screen = el('section', 'bw-reboot');
+  const inner = el('div', 'bw-reboot-inner');
+  inner.append(el('h1', undefined, 'Blimpton Reliability Systems — Reboot'));
+
+  const list = el('ul', 'bw-checklist');
+  const lines: [string, boolean][] = [
+    ['Memory test: 65536K OK', true],
+    ['Loading reliability modules…', true],
+    ['Calibrating uptime counter…', true],
+    ['Polishing this screen…', false],
+    ['Ready.', false],
+  ];
+  for (const [text, done] of lines) {
+    const li = el('li', done ? 'bw-done' : undefined, `${done ? '✓' : '…'} ${text}`);
+    list.append(li);
+  }
+
+  const progress = el('div', 'bw-progress');
+  progress.setAttribute('role', 'progressbar');
+  progress.setAttribute('aria-valuemin', '0');
+  progress.setAttribute('aria-valuemax', '100');
+  progress.setAttribute('aria-valuenow', '62');
+  progress.setAttribute('aria-label', 'Reboot progress, 62 percent');
+  const fill = el('div', 'bw-progress-fill');
+  fill.style.width = '62%';
+  progress.append(fill);
+
+  const note = el('p', undefined, 'Please do not switch off your admiration.');
+  const cont = makeButton('Continue', 'primary');
+  cont.addEventListener('click', onContinue);
+
+  inner.append(list, progress, note, cont);
+  screen.append(inner);
+  return screen;
+}

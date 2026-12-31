@@ -26,18 +26,23 @@ const OWL_SVG = `<svg viewBox="0 0 96 112" role="img" aria-label="Professor Hoot
 </svg>`;
 
 /**
- * The cartoon helper: owl plus speech balloon. Real dismissal is a normal
- * button. The footer's "Show Professor Hoot" button (id bw-show-helper)
- * brings him back. Returns cleanup that removes the page-level listener.
+ * The cartoon helper: owl plus speech balloon. On wide screens the balloon
+ * starts open; on narrow screens Hoot starts small (owl only, bottom corner)
+ * and the balloon opens on tap or when show() is called. Dismissal is a
+ * normal button; the footer's "Show Professor Hoot" button brings him back.
  */
-export function makeHelper(message: string): { node: HTMLElement; cleanup: () => void } {
+export function makeHelper(message: string): {
+  node: HTMLElement;
+  cleanup: () => void;
+  show: () => void;
+} {
   const node = el('aside', 'bw-helper');
   node.setAttribute('aria-label', 'Professor Hoot, site helper');
-
-  const owl = el('div', 'bw-helper-owl');
-  owl.innerHTML = OWL_SVG;
+  const narrow = window.matchMedia('(max-width: 640px)').matches;
+  node.dataset.open = narrow ? 'false' : 'true';
 
   const balloon = el('div', 'bw-balloon');
+  balloon.id = 'bw-helper-balloon';
   const name = el('p', 'bw-helper-names', 'Professor Hoot says:');
   const text = el('p', undefined, message);
   const dismiss = makeButton('Dismiss Professor Hoot', 'small');
@@ -45,17 +50,34 @@ export function makeHelper(message: string): { node: HTMLElement; cleanup: () =>
   dismiss.addEventListener('click', () => node.remove());
   balloon.append(name, text, dismiss);
 
+  const toggle = el('button', 'bw-helper-toggle');
+  toggle.type = 'button';
+  toggle.setAttribute('aria-expanded', String(node.dataset.open === 'true'));
+  toggle.setAttribute('aria-controls', 'bw-helper-balloon');
+  toggle.setAttribute('aria-label', 'Professor Hoot says — show or hide his message');
+  const owl = el('div', 'bw-helper-owl');
+  owl.innerHTML = OWL_SVG;
+  toggle.append(owl);
+  toggle.addEventListener('click', () => {
+    const open = node.dataset.open !== 'true';
+    node.dataset.open = String(open);
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+
   const row = el('div', 'bw-helper-row');
-  row.append(balloon, owl);
+  row.append(balloon, toggle);
   node.append(row);
 
+  const show = () => {
+    node.dataset.open = 'true';
+    toggle.setAttribute('aria-expanded', 'true');
+    if (!node.isConnected) document.body.append(node);
+  };
   const onShow = (event: Event) => {
     const target = event.target as HTMLElement | null;
-    if (target?.id === 'bw-show-helper' && !node.isConnected) {
-      document.body.append(node);
-    }
+    if (target?.id === 'bw-show-helper') show();
   };
   document.addEventListener('click', onShow);
 
-  return { node, cleanup: () => document.removeEventListener('click', onShow) };
+  return { node, cleanup: () => document.removeEventListener('click', onShow), show };
 }
