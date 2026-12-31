@@ -64,3 +64,10 @@ test('cleanup stops the counter', () => {
   vi.advanceTimersByTime(10_000);
   expect(digits.textContent).toBe(settled);
 });
+
+test('Hoot remarks on 19100 once', () => {
+  const { say } = setup();
+  vi.advanceTimersByTime(20_000);
+  expect(say).toHaveBeenCalledTimes(1);
+  expect(say).toHaveBeenCalledWith(expect.stringContaining('acceptable'));
+});

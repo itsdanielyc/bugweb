@@ -11,9 +11,9 @@ const page = (text: string, cleanup?: () => void) => ({
   },
 });
 
-let stop = () => {};
+let router: ReturnType<typeof startRouter> | undefined;
 afterEach(() => {
-  stop();
+  router?.stop();
   location.hash = '';
 });
 
@@ -26,7 +26,7 @@ test('leaving a page cleans it up and shows the next one', () => {
   window.scrollTo = vi.fn();
   const root = document.createElement('div');
   const cleanup = vi.fn();
-  stop = startRouter(root, { '': page('home', cleanup), shop: page('shop') }, page('lost'), context);
+  router = startRouter(root, { '': page('home', cleanup), shop: page('shop') }, page('lost'), context);
   expect(root.textContent).toBe('home');
 
   go('#/shop');
@@ -38,7 +38,19 @@ test('leaving a page cleans it up and shows the next one', () => {
 test.each(['#/nowhere', '#/constructor'])('an unknown address shows the fallback: %s', (hash) => {
   window.scrollTo = vi.fn();
   const root = document.createElement('div');
-  stop = startRouter(root, { '': page('home') }, page('lost'), context);
+  router = startRouter(root, { '': page('home') }, page('lost'), context);
   go(hash);
+  expect(root.textContent).toBe('lost');
+});
+
+test('something covering the page can clean it up early, and only once', () => {
+  window.scrollTo = vi.fn();
+  const root = document.createElement('div');
+  const cleanup = vi.fn();
+  router = startRouter(root, { '': page('home', cleanup) }, page('lost'), context);
+  router.leave();
+  expect(cleanup).toHaveBeenCalledTimes(1);
+  go('#/nowhere');
+  expect(cleanup).toHaveBeenCalledTimes(1);
   expect(root.textContent).toBe('lost');
 });

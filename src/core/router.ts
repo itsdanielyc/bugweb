@@ -6,11 +6,17 @@ export function startRouter(
   pages: Record<string, Page>,
   fallback: Page,
   context: Context,
-): Cleanup {
+): { leave: () => void; stop: () => void } {
   let cleanup: Cleanup | void;
 
-  const show = () => {
+  /** Stops whatever the current page started. Safe to call more than once. */
+  const leave = () => {
     cleanup?.();
+    cleanup = undefined;
+  };
+
+  const show = () => {
+    leave();
     const name = location.hash.replace(/^#\/?/, '');
     const page = Object.hasOwn(pages, name) ? pages[name]! : fallback;
     document.title = page.title;
@@ -21,8 +27,11 @@ export function startRouter(
 
   window.addEventListener('hashchange', show);
   show();
-  return () => {
-    window.removeEventListener('hashchange', show);
-    cleanup?.();
+  return {
+    leave,
+    stop: () => {
+      window.removeEventListener('hashchange', show);
+      leave();
+    },
   };
 }

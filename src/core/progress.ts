@@ -35,11 +35,22 @@ export function createProgress(storage: () => Storage = () => window.localStorag
     for (const listener of changeListeners) listener();
   };
 
+  // Another open tab changed the collection: follow it.
+  window.addEventListener('storage', (event) => {
+    if (event.key !== key && event.key !== finaleKey && event.key !== null) return;
+    found.clear();
+    for (const id of load(storage)) found.add(id);
+    finaleSeen = loadFinaleSeen(storage);
+    notifyChange();
+  });
+
   return {
     found: () => bugIds.filter((id) => found.has(id)),
     discover(id) {
       if (found.has(id)) return;
       found.add(id);
+      // Keep anything another tab saved a moment ago.
+      for (const saved of load(storage)) found.add(saved);
       save();
       for (const listener of listeners) listener(id);
       notifyChange();

@@ -143,3 +143,23 @@ test('the page can still be scrolled while its pieces fall', async ({ page }) =>
     return getComputedStyle(document.documentElement).overflowX;
   })).toBe('hidden');
 });
+
+test('two open tabs share one collection and one Professor Hoot', async ({ page, context }) => {
+  await page.goto('/#/shop');
+  const other = await context.newPage();
+  await other.goto('/#/about');
+  await page.getByRole('button', { name: 'Sort by price' }).click();
+  await expect(other.locator('.bw-count')).toHaveText('1 of 10');
+  await other.getByRole('button', { name: 'Publish final text' }).click();
+  await expect(page.locator('.bw-count')).toHaveText('2 of 10');
+
+  const dismiss = page.getByRole('button', { name: 'Dismiss Professor Hoot' });
+  if (await dismiss.isHidden()) await page.getByRole('button', { name: /professor hoot says/i }).click();
+  await dismiss.click();
+  await dismiss.click();
+  await expect(other.locator('.bw-helper')).toHaveCount(0);
+  await other.getByRole('button', { name: 'Show Professor Hoot' }).click();
+  await expect(page.locator('.bw-helper')).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.bw-count')).toHaveText('3 of 10');
+});

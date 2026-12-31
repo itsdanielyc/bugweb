@@ -57,3 +57,22 @@ test('Buy 1 starts one runaway order; STOP stops it at once and records the bug'
   basket.cleanup();
   expect(document.querySelector('#bw-stop')).toBeNull();
 });
+
+test('emptying the basket also stops a runaway order and counts as finding it', () => {
+  vi.useFakeTimers();
+  const discover = vi.fn();
+  const basket = createRunawayBasket(products, {
+    progress: { ...createProgress(), discover },
+    say: vi.fn(),
+  });
+  document.body.append(basket.node);
+  const empty = [...basket.node.querySelectorAll('button')].find((b) => b.textContent === 'Empty basket')!;
+  empty.click();
+  expect(discover).not.toHaveBeenCalled();
+  basket.buy(0);
+  empty.click();
+  vi.advanceTimersByTime(1000);
+  expect(discover).toHaveBeenCalledWith('runaway-order');
+  expect(basket.node.querySelector('[data-testid="basket-count"]')!.textContent).toBe('0');
+  basket.cleanup();
+});

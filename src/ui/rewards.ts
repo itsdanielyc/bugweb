@@ -18,7 +18,7 @@ interface Queued {
 export function createRewards(
   progress: Progress,
   onAllFound: () => void = () => {},
-): { open: (id: BugId) => void } {
+): void {
   const layer = el('div', 'bw-rewards');
   const announcer = el('p', 'bw-sr-only');
   announcer.setAttribute('aria-live', 'polite');
@@ -61,7 +61,8 @@ export function createRewards(
     ) {
       onAllFound();
     }
-    showNext();
+    // Not at once, or a double click on Close would close the next card too.
+    schedule();
   };
 
   function showNext() {
@@ -119,6 +120,7 @@ export function createRewards(
   progress.onChange(() => {
     const found = new Set(progress.found());
     queue = queue.filter((q) => found.has(q.id));
+    if (current && !found.has(current.item.id)) finish(current, false);
   });
   document.addEventListener('bw:open-bug', (event) => {
     open((event as CustomEvent<BugId>).detail);
@@ -135,6 +137,4 @@ export function createRewards(
     if (event.key !== 'Escape' || !current) return;
     current.card.querySelector<HTMLButtonElement>('.bw-window-close')?.click();
   });
-
-  return { open };
 }

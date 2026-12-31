@@ -44,7 +44,24 @@ test('close-together discoveries queue and the tenth close fires once', () => {
   for (let i = 0; i < bugIds.length; i += 1) {
     expect(card()).not.toBeNull();
     close();
+    expect(card()).toBeNull();
+    vi.advanceTimersByTime(1000);
   }
   expect(card()).toBeNull();
   expect(onAllFound).toHaveBeenCalledTimes(1);
+});
+
+test('starting again puts away the card of a forgotten bug, so finding it earns a new one', () => {
+  const progress = createProgress();
+  const onAllFound = vi.fn();
+  createRewards(progress, onAllFound);
+  progress.discover('popups');
+  vi.advanceTimersByTime(1000);
+  expect(card()).not.toBeNull();
+  progress.reset();
+  expect(card()).toBeNull();
+  progress.discover('popups');
+  vi.advanceTimersByTime(1000);
+  expect(card()).not.toBeNull();
+  expect(onAllFound).not.toHaveBeenCalled();
 });

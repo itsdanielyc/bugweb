@@ -8,7 +8,7 @@ import './ui/styles.css';
 
 const app = document.querySelector<HTMLElement>('#app')!;
 const progress = createProgress();
-const finale = createFinale(progress, app);
+const finale = createFinale(progress, app, () => router.leave());
 createRewards(progress, () => finale.start(false));
 const helper = makeHelper(
   'I am Professor Hoot, Head of Watching. If you need assistance, I am here. Everything is running correctly.',
@@ -16,4 +16,4 @@ const helper = makeHelper(
 );
 if (!helper.dismissed()) document.body.append(helper.node);
 
-startRouter(app, pages, notFound, { progress, say: helper.say });
+const router = startRouter(app, pages, notFound, { progress, say: helper.say });

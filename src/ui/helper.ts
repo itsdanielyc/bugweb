@@ -112,9 +112,8 @@ export function makeHelper(
       progress.discover('helper');
       return;
     }
-    dismissedState = true;
     saveState('dismissed');
-    node.remove();
+    hide();
   });
   balloon.append(name, text, dismissButton);
 
@@ -124,14 +123,27 @@ export function makeHelper(
   row.append(balloon, toggle);
   node.append(row);
 
+  const hide = () => {
+    dismissedState = true;
+    node.remove();
+  };
   const show = () => {
     dismissedState = false;
-    saveState(null);
     if (!node.isConnected) document.body.append(node);
     setOpen(!isNarrow());
   };
   document.addEventListener('click', (event) => {
-    if ((event.target as HTMLElement | null)?.id === 'bw-show-helper') show();
+    if ((event.target as HTMLElement | null)?.id === 'bw-show-helper') {
+      saveState(null);
+      show();
+    }
+  });
+  // Another open tab dismissed him or brought him back: follow it.
+  window.addEventListener('storage', (event) => {
+    if (event.key !== helperKey) return;
+    memory = event.newValue;
+    if (event.newValue === 'dismissed') hide();
+    else show();
   });
 
   const say = (next: string) => {

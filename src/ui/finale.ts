@@ -11,6 +11,8 @@ import './finale.css';
 export function createFinale(
   progress: Progress,
   app: HTMLElement,
+  /** Stops the page underneath, so it does not carry on out of sight. */
+  leavePage: () => void,
 ): { start: (manual?: boolean) => void } {
   let running = false;
 
@@ -53,6 +55,7 @@ export function createFinale(
 
     const showCollapse = () => {
       document.documentElement.classList.remove('bw-collapsing');
+      leavePage();
       const screen = makeCollapseScreen(beginReboot);
       app.replaceChildren(screen);
       screen.querySelector<HTMLButtonElement>('button')?.focus();

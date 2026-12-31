@@ -4,6 +4,7 @@ import { makeHelper } from './helper';
 
 Object.defineProperty(window, 'matchMedia', {
   configurable: true,
+  writable: true,
   value: (query: string) => ({ matches: false, media: query, addEventListener: () => {}, removeEventListener: () => {} }),
 });
 
@@ -60,5 +61,16 @@ test('dismissal still works when storage is blocked', () => {
   } finally {
     Object.defineProperty(window, 'localStorage', { configurable: true, value: real });
     vi.restoreAllMocks();
+  }
+});
+
+test('on a phone he starts closed, with a sign that he has something to say', () => {
+  const spy = vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+  try {
+    const { node } = makeHelper('hello', createProgress());
+    expect(node.dataset.open).toBe('false');
+    expect(node.dataset.unread).toBe('true');
+  } finally {
+    spy.mockRestore();
   }
 });

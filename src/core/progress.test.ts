@@ -55,3 +55,22 @@ test('still works when the browser blocks storage', () => {
   progress.discover('popups');
   expect(progress.found()).toEqual(['popups']);
 });
+
+test('a bug found in another tab is kept, and shows up here', () => {
+  const here = createProgress();
+  const changed = vi.fn();
+  here.onChange(changed);
+  const other = createProgress();
+  other.discover('megastore');
+  here.discover('helper');
+  expect(createProgress().found()).toEqual(['helper', 'megastore']);
+
+  other.reset();
+  other.discover('popups');
+  other.markFinaleSeen();
+  changed.mockClear();
+  window.dispatchEvent(new StorageEvent('storage', { key: 'bugweb.found' }));
+  expect(here.found()).toEqual(['popups']);
+  expect(here.hasSeenFinale()).toBe(true);
+  expect(changed).toHaveBeenCalled();
+});

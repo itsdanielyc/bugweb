@@ -130,9 +130,7 @@ export function createRunawayBasket(products: BasketProduct[], context: Context)
   });
 
   emptyButton.addEventListener('click', () => {
-    running = false;
-    clearTimer();
-    stop.hidden = true;
+    if (running) finish('', true);
     counts.fill(0);
     additions = 0;
     render();
