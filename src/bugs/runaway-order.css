@@ -1,0 +1,24 @@
+/* The STOP button stays in view at any scroll position, on phone or computer. */
+.bw-runaway-stop.bw-btn-stop {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: var(--bw-gap-lg);
+  width: min(30rem, calc(100vw - 1.5rem));
+  z-index: 60;
+}
+
+.bw-runaway-stop.bw-btn-stop[hidden] {
+  display: none;
+}
+
+.bw-basket-count {
+  font-family: var(--bw-font-mono);
+  font-weight: bold;
+  color: var(--bw-navy-dark);
+}
+
+.bw-runaway-status {
+  font-weight: bold;
+  color: var(--bw-navy-dark);
+}

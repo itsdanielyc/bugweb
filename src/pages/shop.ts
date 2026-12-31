@@ -1,52 +1,35 @@
-import { el, makeButton, makeField } from '../ui/widgets';
+import { createMegastoreSort } from '../bugs/megastore';
+import { createRunawayBasket } from '../bugs/runaway-order';
+import { createWrongMaths } from '../bugs/wrong-maths';
+import { el, makeButton } from '../ui/widgets';
 import { framed } from './framed';
-import { productArt, products } from './products';
+import { formatMoney, PRICE_CENTS, productArt, products } from './products';
 
-/** Shop page. Buying behaviour (runaway orders, maths) belongs to builders. */
-export const shopView = framed('shop', (main) => {
+/** Shop page. The three jokes live in src/bugs; this page places them. */
+export const shopView = framed('shop', (main, context) => {
   main.append(el('h1', undefined, 'Blimpton Megastore'));
   main.append(
     el('p', 'bw-banner', 'This is a pretend shop. No payment is taken and nothing is sent anywhere.'),
   );
 
+  const basket = createRunawayBasket(products, context);
+
   const grid = el('div', 'bw-shop-grid');
-  for (const product of products) {
+  products.forEach((product, index) => {
     const card = el('article', 'bw-product');
+    card.dataset.priceCents = String(product.priceCents);
     const art = el('div', 'bw-product-art');
     art.innerHTML = productArt[product.art] ?? '';
     card.append(art, el('h3', undefined, product.name), el('p', undefined, product.blurb));
-    card.append(el('p', 'bw-price', '$94.48'));
-    card.append(makeButton('Buy 1', 'primary'));
+    card.append(el('p', 'bw-price', formatMoney(product.priceCents)));
+    const buy = makeButton('Buy 1', 'primary');
+    buy.addEventListener('click', () => basket.buy(index));
+    card.append(buy);
     grid.append(card);
-  }
-  main.append(grid);
+  });
 
-  /* Basket. The giant STOP only appears while an order is running away;
-     builders reveal it by removing the hidden attribute. */
-  const basket = el('section', 'bw-panel');
-  basket.append(el('p', 'bw-panel-title', 'Your Basket'));
-  basket.append(
-    el('p', 'bw-basket-line', '1 × Blimpton Mug … $94.48'),
-    el('p', 'bw-basket-line', 'Delivery … calculated at checkout'),
-  );
-  const stop = makeButton('STOP', 'stop');
-  stop.id = 'bw-stop';
-  stop.hidden = true;
-  basket.append(el('p', 'bw-basket-line', 'Order total so far: $94.48'));
-  basket.append(stop);
-  main.append(basket);
+  main.append(createMegastoreSort(grid, context), grid, basket.node);
+  main.append(createWrongMaths(context, PRICE_CENTS));
 
-  /* Checkout calculator panel (maths behaviour belongs to builders). */
-  const calc = el('section', 'bw-panel');
-  calc.append(el('p', 'bw-panel-title', 'Checkout Calculator'));
-  calc.append(
-    makeField({ id: 'qty', label: 'Quantity', hint: 'Whole numbers only, please.' }),
-    makeField({ id: 'speed', label: 'Delivery speed', hint: 'Express, standard, or eventually.' }),
-  );
-  calc.append(
-    el('p', 'bw-calc-total', 'TOTAL: $94.48'),
-    el('p', 'bw-fineprint', 'Delivery is added at checkout. All prices include VAT where applicable.'),
-    makeButton('Go to checkout', 'primary'),
-  );
-  main.append(calc);
+  return basket.cleanup;
 });
