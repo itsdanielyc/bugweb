@@ -1,0 +1,18 @@
+.bw-wrong-maths-share {
+  font-family: var(--bw-font-mono);
+  font-size: var(--bw-size-h2);
+  font-weight: bold;
+  color: var(--bw-navy-dark);
+}
+
+.bw-wrong-maths-check {
+  border: 2px solid var(--bw-green);
+  background: var(--bw-gold-soft);
+  color: var(--bw-ink);
+  padding: var(--bw-pad) var(--bw-pad-lg);
+}
+
+.bw-checkout-message {
+  font-weight: bold;
+  color: var(--bw-navy-dark);
+}
