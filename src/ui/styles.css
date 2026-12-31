@@ -351,7 +351,7 @@ a:hover {
 }
 
 .bw-btn[aria-disabled="true"] {
-  opacity: 0.75;
+  border-style: inset;
   cursor: default;
 }
 
@@ -391,8 +391,15 @@ a:hover {
   min-height: 4rem;
 }
 
+/* Both states need their own red, or the plain grey button shows through
+   and the white label disappears. */
+.bw-btn-stop:hover {
+  background: linear-gradient(180deg, #d42a2f, #b30000);
+}
+
 .bw-btn-stop:active {
   border-style: inset;
+  background: linear-gradient(180deg, var(--bw-red-dark), var(--bw-red));
 }
 
 .bw-btn-small {

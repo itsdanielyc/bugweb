@@ -123,3 +123,49 @@ test('the keyboard can come back to STOP after leaving it', async ({ page }) => 
   await page.keyboard.press('Enter');
   await expect(stop).toBeHidden();
 });
+
+/** The lowest contrast between an element's text and any colour in its background gradient. */
+function worstContrast(node: Element): number {
+  const luminance = (rgb: number[]) => {
+    const [r, g, b] = rgb.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  const colours = (css: string) =>
+    [...css.matchAll(/rgb\((\d+), (\d+), (\d+)\)/g)].map((m) => luminance(m.slice(1).map(Number)));
+  const text = colours(getComputedStyle(node).color)[0]!;
+  let box: Element | null = node;
+  while (box && getComputedStyle(box).backgroundImage === 'none') box = box.parentElement;
+  const backs = colours(getComputedStyle(box!).backgroundImage);
+  return Math.min(...backs.map((back) => (Math.max(text, back) + 0.05) / (Math.min(text, back) + 0.05)));
+}
+
+test('coloured buttons and the header stay readable, also when pointed at or pressed', async ({ page }) => {
+  await page.goto('/#/shop');
+  expect(await page.locator('.bw-tagline').evaluate(worstContrast)).toBeGreaterThanOrEqual(4.5);
+  const sort = page.getByRole('button', { name: 'Sort by price' });
+  expect(await sort.evaluate(worstContrast)).toBeGreaterThanOrEqual(4.5);
+  await sort.hover();
+  expect(await sort.evaluate(worstContrast)).toBeGreaterThanOrEqual(4.5);
+
+  await page.getByRole('button', { name: /^Buy/ }).first().press('Enter');
+  const stop = page.locator('#bw-stop');
+  expect(await stop.evaluate(worstContrast)).toBeGreaterThanOrEqual(4.5);
+  await stop.hover();
+  expect(await stop.evaluate(worstContrast)).toBeGreaterThanOrEqual(4.5);
+  await page.mouse.down();
+  expect(await stop.evaluate(worstContrast)).toBeGreaterThanOrEqual(4.5);
+  await page.mouse.up();
+  await expect(stop).toBeHidden();
+});
+
+test('a runaway order does not carry on behind the collapse', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#/shop');
+  await page.getByRole('button', { name: /^Buy/ }).first().press('Enter');
+  const basket = await page.getByTestId('basket-count').elementHandle();
+  await page.evaluate(() => document.dispatchEvent(new Event('bw:show-collapse')));
+  await expect(page.getByRole('button', { name: 'Begin reboot' })).toBeVisible();
+  const before = await basket!.textContent();
+  await page.waitForTimeout(500);
+  expect(await basket!.textContent()).toBe(before);
+});
