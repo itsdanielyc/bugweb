@@ -1,17 +1,12 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import type { Progress } from '../core/progress';
+import { createProgress } from '../core/progress';
 import { popups } from './popups';
 
 function setup() {
   document.body.innerHTML = '';
   const root = document.createElement('div');
   document.body.append(root);
-  const progress = {
-    found: () => [],
-    discover: vi.fn(),
-    onDiscover: () => () => {},
-    reset: vi.fn(),
-  } as unknown as Progress;
+  const progress = { ...createProgress(), discover: vi.fn() };
   const say = vi.fn();
   const cleanup = popups(root, { progress, say });
   const windows = () => [...root.querySelectorAll<HTMLElement>('.bw-window')];

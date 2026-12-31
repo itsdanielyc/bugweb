@@ -1,15 +1,11 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { createProgress } from '../core/progress';
 import type { Context } from '../core/view';
 import { createWaitingRoom } from './waiting-room';
 
 function fakeContext(discover: Context['progress']['discover']): Context {
   return {
-    progress: {
-      found: () => [],
-      discover,
-      onDiscover: () => () => {},
-      reset: () => {},
-    },
+    progress: { ...createProgress(), discover },
     say: () => {},
   };
 }

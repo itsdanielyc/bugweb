@@ -98,3 +98,33 @@ test('Start again asks before forgetting a partial collection', async ({ page })
   await expect(page.getByRole('button', { name: 'Start again' })).toHaveCount(0);
   await expect(page.getByText('Still hiding…').first()).toBeVisible();
 });
+
+test('after starting again, every bug can be found again without a reload', async ({ page }) => {
+  await page.goto('/');
+  const dismiss = page.getByRole('button', { name: 'Dismiss Professor Hoot' });
+  if (await dismiss.isHidden()) await page.getByRole('button', { name: /professor hoot says/i }).click();
+  await dismiss.click();
+  await expect(page.locator('.bw-count')).toHaveText('1 of 10');
+  await page.getByRole('button', { name: 'Start again' }).click();
+  await page.getByRole('button', { name: 'Yes, forget' }).click();
+  await expect(page.locator('.bw-count')).toHaveText('0 of 10');
+  await dismiss.click();
+  await expect(page.locator('.bw-count')).toHaveText('1 of 10');
+});
+
+test('leaving the collapse with the back button does not break the next one', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript((ids) => {
+    localStorage.setItem('bugweb.found', JSON.stringify(ids));
+    localStorage.setItem('bugweb.finale-seen', '1');
+  }, [...NINE, 'placeholder']);
+  await page.goto('/#/about');
+  await page.goto('/#/');
+  await page.getByRole('button', { name: 'See the collapse again' }).click();
+  await expect(page.getByRole('button', { name: 'Begin reboot' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: 'About us' })).toBeVisible();
+  await page.goto('/#/');
+  await page.getByRole('button', { name: 'See the collapse again' }).click();
+  await expect(page.getByRole('button', { name: 'Begin reboot' })).toBeVisible();
+});

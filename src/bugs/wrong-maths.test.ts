@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
+import { createProgress } from '../core/progress';
 import { PRICE_CENTS, formatMoney } from './megastore';
 import {
   MAX_COUNT,
@@ -65,7 +66,7 @@ test('money formats as dollars with cents', () => {
 const mount = () => {
   const discover = vi.fn();
   const context = {
-    progress: { discover, found: () => [], onDiscover: () => () => {}, reset: () => {} },
+    progress: { ...createProgress(), discover },
     say: vi.fn(),
   };
   const panel = createWrongMaths(context, PRICE_CENTS);

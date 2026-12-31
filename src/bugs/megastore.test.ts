@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest';
+import { createProgress } from '../core/progress';
 import { PRICE_CENTS, createMegastoreSort, sortCardsByPrice } from './megastore';
 
 const card = (name: string, priceCents: number) => {
@@ -20,7 +21,7 @@ test('sorting the Megastore changes nothing, because everything costs $94.48', (
 
   const discover = vi.fn();
   const sort = createMegastoreSort(grid, {
-    progress: { discover, found: () => [], onDiscover: () => () => {}, reset: () => {} },
+    progress: { ...createProgress(), discover },
     say: vi.fn(),
   });
   document.body.append(sort, grid);

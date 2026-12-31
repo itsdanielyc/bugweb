@@ -43,7 +43,7 @@ const hurtRemark =
  */
 export function makeHelper(
   message: string,
-  progress?: Progress,
+  progress: Progress,
 ): {
   node: HTMLElement;
   say: (message: string) => void;
@@ -72,13 +72,7 @@ export function makeHelper(
   let dismissedState = loadState() === 'dismissed';
   let warned = false;
 
-  const isNarrow = () => {
-    try {
-      return window.matchMedia('(max-width: 640px)').matches;
-    } catch {
-      return false;
-    }
-  };
+  const isNarrow = () => window.matchMedia('(max-width: 640px)').matches;
 
   const node = el('aside', 'bw-helper');
   node.setAttribute('aria-label', 'Professor Hoot, site helper');
@@ -105,11 +99,12 @@ export function makeHelper(
   const dismissButton = makeButton('Dismiss Professor Hoot', 'small');
   dismissButton.className += ' bw-helper-dismiss';
   dismissButton.addEventListener('click', () => {
-    if (!warned) {
+    // After "Start again" his bug must be there to find once more.
+    if (!warned || !progress.found().includes('helper')) {
       warned = true;
       text.textContent = hurtRemark;
       setOpen(true);
-      progress?.discover('helper');
+      progress.discover('helper');
       return;
     }
     dismissedState = true;

@@ -24,8 +24,18 @@ export function createFinale(
     progress.markFinaleSeen();
     document.dispatchEvent(new Event('bw:close-card'));
 
+    // Any page change ends the show, including the browser's back button.
+    let falling = 0;
+    window.addEventListener(
+      'hashchange',
+      () => {
+        window.clearTimeout(falling);
+        running = false;
+      },
+      { once: true },
+    );
+
     const finish = () => {
-      running = false;
       const atHome = location.hash === '' || location.hash === '#/' || location.hash === '#';
       location.hash = '#/';
       if (atHome) window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -60,7 +70,7 @@ export function createFinale(
       piece.classList.add('bw-falling');
       (piece as HTMLElement).style.animationDelay = `${index * 140}ms`;
     });
-    window.setTimeout(showCollapse, 2000);
+    falling = window.setTimeout(showCollapse, 2000);
   };
 
   document.addEventListener('bw:show-collapse', () => start(true));

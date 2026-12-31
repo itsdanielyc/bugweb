@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const money = (text: string) => Number(text.replace('$', ''));
+const money = (text: string) => Number(text.replace(/[$,]/g, ''));
 
 test('everything costs $94.48, and sorting by price proudly says so', async ({ page }) => {
   await page.goto('/#/shop');
@@ -58,7 +58,7 @@ test('left alone, the order stops itself at 212 items', async ({ page }) => {
 
   await expect.poll(async () => Number(await count.textContent()), { timeout: 20_000 }).toBe(212);
   await expect(page.getByRole('button', { name: 'STOP' })).toBeHidden();
-  await expect(page.getByText(/Order total so far: \$20029\.76/)).toBeVisible();
+  await expect(page.getByText(/Order total so far: \$20,029\.76/)).toBeVisible();
   await expect(page.getByText(/× Blimpton Yacht/)).toBeVisible();
   expect(await page.locator('.bw-basket-line').count()).toBeLessThanOrEqual(8);
   await expect(page.locator('.bw-counter-pill')).toContainText('1 of 10');
@@ -75,7 +75,8 @@ test('the calculator total is right and the share is always wrong', async ({ pag
     await qty.fill(String(q));
     await split.fill(String(people));
     await calculate.click();
-    await expect(page.getByText(`TOTAL: $${((q * 94.48)).toFixed(2)}`)).toBeVisible();
+    const total = money((await page.getByText(/^TOTAL: /).textContent())!.replace('TOTAL: ', ''));
+    expect(total).toBeCloseTo(q * 94.48, 2);
     const share = money((await page.getByTestId('share').textContent())!);
     expect(Math.abs(share - (q * 94.48) / people)).toBeGreaterThan(0.01);
     await expect(page.getByText(/Verified:/)).toContainText(`× ${people} =`);

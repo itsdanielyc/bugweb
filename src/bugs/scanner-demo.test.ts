@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { Progress } from '../core/progress';
+import { createProgress } from '../core/progress';
 import { scannerDemo } from './scanner-demo';
 
 function setup() {
@@ -14,12 +14,7 @@ function setup() {
   main.append(hero);
   document.body.append(header, main);
 
-  const progress = {
-    found: () => [],
-    discover: vi.fn(),
-    onDiscover: () => () => {},
-    reset: vi.fn(),
-  } as unknown as Progress;
+  const progress = { ...createProgress(), discover: vi.fn() };
   const say = vi.fn();
   const cleanup = scannerDemo(hero, { progress, say });
   const button = hero.querySelector<HTMLButtonElement>('button')!;

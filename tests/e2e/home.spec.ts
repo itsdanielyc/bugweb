@@ -24,7 +24,9 @@ test('fake closes breed offers up to six, the real close always works, none reap
   await page.goto('/#/');
 
   const fakeCloses = page.getByRole('button', { name: '×' });
-  const realCloses = page.getByRole('button', { name: 'Close this window' });
+  // The reward card also closes with "Close this window", so look at offers only.
+  const offers = page.getByRole('region', { name: /offer/i });
+  const realCloses = offers.getByRole('button', { name: 'Close this window' });
 
   await expect(realCloses).toHaveCount(1);
   await expect(fakeCloses.first()).toBeVisible();
@@ -37,7 +39,7 @@ test('fake closes breed offers up to six, the real close always works, none reap
   expect(open).toBeGreaterThanOrEqual(2);
   expect(open).toBeLessThanOrEqual(6);
 
-  const titles = await page.locator('.bw-window-title').allTextContents();
+  const titles = await offers.locator('.bw-window-title').allTextContents();
   expect(titles.length).toBe(open);
   for (const title of titles) expect(title).toContain('OFFER');
 

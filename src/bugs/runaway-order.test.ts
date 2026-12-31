@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
+import { createProgress } from '../core/progress';
 import { MAX_ITEMS, createRunawayBasket, delayForCount, productIndexFor } from './runaway-order';
 
 const products = Array.from({ length: 6 }, (_, i) => ({ name: `Product ${i + 1}`, priceCents: 9448 }));
@@ -27,7 +28,7 @@ test('Buy 1 starts one runaway order; STOP stops it at once and records the bug'
   vi.useFakeTimers();
   const discover = vi.fn();
   const basket = createRunawayBasket(products, {
-    progress: { discover, found: () => [], onDiscover: () => () => {}, reset: () => {} },
+    progress: { ...createProgress(), discover },
     say: vi.fn(),
   });
   document.body.append(basket.node);
