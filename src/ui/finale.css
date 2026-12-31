@@ -1,8 +1,8 @@
 /* Finale motion: every piece of the page comes loose in turn and falls
    off the bottom in its own direction, once, over about two seconds. */
-html.bw-collapsing,
-html.bw-collapsing body {
-  overflow: hidden;
+html.bw-collapsing {
+  /* Sideways only: scrolling up and down must keep working. */
+  overflow-x: hidden;
 }
 
 .bw-fall-l {

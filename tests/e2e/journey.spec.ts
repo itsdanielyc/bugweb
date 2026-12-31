@@ -128,3 +128,18 @@ test('leaving the collapse with the back button does not break the next one', as
   await page.getByRole('button', { name: 'See the collapse again' }).click();
   await expect(page.getByRole('button', { name: 'Begin reboot' })).toBeVisible();
 });
+
+test('the page can still be scrolled while its pieces fall', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 500 });
+  await preset(page, [...NINE, 'placeholder']);
+  await page.getByRole('button', { name: 'See the collapse again' }).click();
+  await expect(page.locator('.bw-fall-l').first()).toBeAttached();
+  const before = await page.evaluate(() => window.scrollY);
+  await page.keyboard.press(before > 200 ? 'PageUp' : 'PageDown');
+  await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 1200 }).not.toBe(before);
+  await expect(page.getByRole('button', { name: 'Begin reboot' })).toHaveCount(0);
+  expect(await page.evaluate(() => {
+    window.scrollTo(50, window.scrollY);
+    return getComputedStyle(document.documentElement).overflowX;
+  })).toBe('hidden');
+});
